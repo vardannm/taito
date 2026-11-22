@@ -82,6 +82,10 @@ Future<void> main() async {
   currentUiTheme = UiTheme.named(profile.uiTheme);
   final analytics = await AppAnalytics.initialize();
   final adConsent = AdConsent();
+  // Without a saved choice, analytics follows the consent region once known.
+  adConsent.addListener(
+    () => unawaited(analytics.applyRegionalDefault(adConsent.regulated)),
+  );
   runApp(
     ArcadeApp(
       isIOSPhone: isIOSPhone,
@@ -216,7 +220,14 @@ class _GameScreenState extends State<GameScreen>
         TutorialStep.classicPlay,
       ].contains(tutorialStep);
 
+  TutorialStep? loggedTutorialStep;
+
   void tutorialChanged() {
+    final step = profile.tutorial.step;
+    if (step != loggedTutorialStep) {
+      loggedTutorialStep = step;
+      analytics.record('tutorial_progress', {'step': step.name});
+    }
     unawaited(profile.saveTutorial());
     if (mounted) setState(() {});
   }
@@ -230,6 +241,9 @@ class _GameScreenState extends State<GameScreen>
     // The tutorial opens its boards full-screen before the first move. Once
     // it ends, nothing can start that board, so hand back to the menu.
     final unstarted = game.waitingForInput && !entrance.isDismissed;
+    // The last lesson ends here too, so the step tells skip from finish.
+    analytics.record('tutorial_complete', {'at_step': tutorialStep.name});
+    loggedTutorialStep = TutorialStep.completed;
     unawaited(profile.completeTutorial());
     game.endTutorialCourse();
     tutorialRun = null;
@@ -279,6 +293,8 @@ class _GameScreenState extends State<GameScreen>
   @override
   void initState() {
     super.initState();
+    profile.onAnalyticsEvent = analytics.record;
+    loggedTutorialStep = profile.tutorial.step;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(widget.adConsent?.initialize());
     });
@@ -439,6 +455,8 @@ class _GameScreenState extends State<GameScreen>
 
       game.event = null;
     }
+    analytics.observeBoss(game);
+    if (game.finished && offeringRevive) analytics.offerAd('revive', game);
     if (!offeringRevive) recordFinalResult();
     // Rebuild HUD text only when its displayed values change, not every frame.
     hud.value = (
@@ -492,6 +510,7 @@ class _GameScreenState extends State<GameScreen>
         newBest = profile.recordResult(game);
         unawaited(profile.save());
       }
+      if (offeringCoinDouble) analytics.offerAd('double_coins', game);
     }
   }
 
@@ -520,6 +539,7 @@ class _GameScreenState extends State<GameScreen>
     } catch (_) {
       result = ReviveAdResult.unavailable;
     }
+    analytics.adResult('revive', result.name);
     if (!mounted) return;
     if (game.runSerial != serial) {
       setState(() => adBusy = false);
@@ -567,6 +587,7 @@ class _GameScreenState extends State<GameScreen>
     } catch (_) {
       result = ReviveAdResult.unavailable;
     }
+    analytics.adResult('double_coins', result.name);
     if (!mounted) return;
     if (!identical(game, rewardedGame) || game.runSerial != serial) {
       setState(() => adBusy = false);
@@ -712,7 +733,9 @@ class _GameScreenState extends State<GameScreen>
     enterWorld();
     syncMusic();
   });
-  Future<void> selectLevel() async {
+  Future<void> selectLevel() => trackScreen('levels', _selectLevel);
+
+  Future<void> _selectLevel() async {
     setState(() => tutorialSheetOpen = true);
     if (tutorialActive && tutorialStep == TutorialStep.levels)
       advanceTutorial(TutorialStep.level1);
@@ -773,7 +796,9 @@ class _GameScreenState extends State<GameScreen>
     if (mounted) setState(() => tutorialSheetOpen = false);
   }
 
-  Future<void> showMerge() => showModalBottomSheet<void>(
+  Future<void> showMerge() => trackScreen('merge_info', _showMergeSheet);
+
+  Future<void> _showMergeSheet() => showModalBottomSheet<void>(
     context: context,
     backgroundColor: menuBackground,
     showDragHandle: true,
@@ -831,7 +856,9 @@ class _GameScreenState extends State<GameScreen>
     ),
   );
 
-  Future<void> showDaily() {
+  Future<void> showDaily() => trackScreen('daily_challenge', _showDailySheet);
+
+  Future<void> _showDailySheet() {
     final date = DailyChallenge.day(DateTime.now());
     return showModalBottomSheet<void>(
       context: context,
@@ -866,14 +893,27 @@ class _GameScreenState extends State<GameScreen>
   /// Opens a menu page like the shop: it grows from [origin], keeps a back
   /// button on top and closes with a right swipe.
   Future<void> openPage(String name, Rect origin, WidgetBuilder builder) =>
-      Navigator.of(context).push<void>(
-        ShopRevealRoute(
-          name: name,
-          origin: origin,
-          reducedMotion: MediaQuery.disableAnimationsOf(context),
-          builder: (context) => SwipeBackPage(child: builder(context)),
+      trackScreen(
+        name.replaceAll('/', ''),
+        () => Navigator.of(context).push<void>(
+          ShopRevealRoute(
+            name: name,
+            origin: origin,
+            reducedMotion: MediaQuery.disableAnimationsOf(context),
+            builder: (context) => SwipeBackPage(child: builder(context)),
+          ),
         ),
       );
+
+  /// Logs [name] as the current screen while [open] is showing.
+  Future<T> trackScreen<T>(String name, Future<T> Function() open) async {
+    analytics.screen(name);
+    try {
+      return await open();
+    } finally {
+      analytics.returnToMenu();
+    }
+  }
 
   Future<void> showAchievements() async {
     final viewport = MediaQuery.sizeOf(context);
@@ -888,7 +928,10 @@ class _GameScreenState extends State<GameScreen>
     if (mounted) setState(() {});
   }
 
-  Future<void> showDailyPrizes() async {
+  Future<void> showDailyPrizes() =>
+      trackScreen('daily_prizes', _showDailyPrizes);
+
+  Future<void> _showDailyPrizes() async {
     final size = MediaQuery.sizeOf(context);
     if (usesWideStage(size)) {
       await showDialog<void>(
@@ -946,6 +989,7 @@ class _GameScreenState extends State<GameScreen>
         ),
       ),
     );
+    analytics.returnToMenu();
     if (mounted)
       setState(() {
         tutorialSheetOpen = false;
@@ -3770,7 +3814,9 @@ class _GameScreenState extends State<GameScreen>
         ),
       );
 
-  Future<void> showClub() async {
+  Future<void> showClub() => trackScreen('club', _showClub);
+
+  Future<void> _showClub() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ClubScreen(
@@ -3788,7 +3834,9 @@ class _GameScreenState extends State<GameScreen>
     if (mounted) setState(() {});
   }
 
-  Future<void> showSettings() => showModalBottomSheet<void>(
+  Future<void> showSettings() => trackScreen('settings', _showSettingsSheet);
+
+  Future<void> _showSettingsSheet() => showModalBottomSheet<void>(
     context: context,
     backgroundColor: menuBackground,
     showDragHandle: false,

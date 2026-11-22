@@ -13,8 +13,8 @@ enum BossKind {
 }
 
 /// Score windows for the 1st to 8th boss of a run. Each run picks one score
-/// inside every window. Storm Colossus opens the run; the remaining bosses
-/// shuffle within the early, middle and final groups in game.dart.
+/// inside every window. Bosses shuffle within the early, middle and final
+/// groups in game.dart.
 const bossScoreWindows = [
   (25000, 32000),
   (70000, 110000),

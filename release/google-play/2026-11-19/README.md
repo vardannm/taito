@@ -12,12 +12,12 @@ device folder, in filename order. Nothing has been uploaded to Play Console.
 
 Each set contains the same six scenes. Suggested accessibility descriptions:
 
-1. Boss: Dodge the Chrono Keeper's rewinding clock bolts high above a neon city.
-2. Infinite, deep run: Climb past 3,100 m under the aurora with a 9× combo.
-3. Shop: Browse ball worlds, platforms and permanent upgrades in the Gear Shop.
-4. Classic level 23: Balance the ball toward the glowing hole and grab the bonus star.
-5. Classic level 76: Thread a dense field of holes between laser rails.
-6. Infinite: Climb the circuit arena, collecting coins and power-ups.
+1. Infinite: Climb past 3,100 m under the aurora with a 9× combo.
+2. Classic level 76: Thread a dense field of holes between laser rails.
+3. Number Merge: Steer a numbered chain into matching numbers and clear the gate.
+4. Boss: Dodge the Chrono Keeper's rewinding clock bolts high above a neon city.
+5. Classic level 23: Balance the ball toward the glowing hole and grab the bonus star.
+6. Shop: Browse ball worlds, platforms and permanent upgrades in the Gear Shop.
 
 ## Capture and review
 
@@ -27,7 +27,8 @@ overlays or device frames; each screenshot is byte-identical to its
 `source-ui/` image. `previews/` holds review contact sheets, not uploads.
 
 On phones every boss hovers just under the score, as in the real game, so the
-phone Boss shot shows the boss behind the HUD; the tablet shots have room.
+phone Boss shot shows the boss behind the HUD; it is kept out of the first
+position for that reason. The tablet shots have room.
 
 All 18 images passed PNG integrity, exact dimensions, 9:16 aspect ratio,
 24-bit RGB/no alpha and source identity checks (`validation.json`,

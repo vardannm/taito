@@ -374,10 +374,12 @@ The simulation is in `lib/late_enemies.dart` and vector art in
 `lib/late_enemy_painter.dart`. Render the warning/attack gallery with
 `scripts/flutter.ps1 test tool/render_late_enemies.dart`.
 
-Storm Colossus always opens Infinite at 25,000–32,000 points. Tide Herald and
-Sky Warden shuffle into slots 2–3; Chrono Keeper, Eclipse Seraph and Prism
+Storm Colossus, Tide Herald and Sky Warden shuffle into slots 1–3, with the
+first boss at 25,000–32,000 points. Chrono Keeper, Eclipse Seraph and Prism
 Reaver shuffle into slots 4–6; Venom Crown and Nova Pulsar shuffle into slots
-7–8. These groups produce 24 possible orders with no repeats per lap.
+7–8. These groups produce 72 possible orders with no repeats per lap.
+Infinite ascent speed caps at 206.805 world units/second, 15% below the former
+243.3 ceiling; this cap also applies to boosted starts.
 The later encounter score windows
 are 70,000–110,000, 220,000–250,000, 450,000–520,000, 700,000–780,000,
 1,000,000–1,100,000, 1,300,000–1,400,000 and 1,650,000–1,750,000 points

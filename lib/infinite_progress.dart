@@ -24,6 +24,12 @@ abstract final class InfiniteTuning {
   }
 
   static const startSpeed = 89.0, baseTopSpeed = 180.0, paceSpeedBonus = 9.0;
+  // Reduce the former full-progression ceiling by 15%, including fast starts.
+  static const maxAscentSpeed =
+      (startSpeed +
+          (baseTopSpeed - startSpeed) * InfiniteDifficulty.speedGrowth +
+          paceSpeedBonus * (maxPace - 1) * InfiniteDifficulty.paceGrowth) *
+      .85;
   static const coinSpacing = 85.0, coinSpacingJitter = 65.0;
   static const visualIntensity = 1.0, maxParticles = 42;
   static const maxLives = 3, maxPace = 5, maxCombo = 10;

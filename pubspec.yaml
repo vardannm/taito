@@ -1,7 +1,7 @@
 name: balance_arcade
 description: Rollrise â€” a precision mechanical arcade game.
 publish_to: none
-version: 0.13.6+24
+version: 0.13.7+25
 environment:
   sdk: '>=3.9.0 <4.0.0'
   flutter: '>=3.44.0'

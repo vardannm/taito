@@ -90,9 +90,10 @@ void main() {
     game.maxHeight = 100000;
     expect(
       game.ascentSpeed,
-      89 +
-          91 * InfiniteDifficulty.speedGrowth +
-          36 * InfiniteDifficulty.paceGrowth,
+      (89 +
+              91 * InfiniteDifficulty.speedGrowth +
+              36 * InfiniteDifficulty.paceGrowth) *
+          .85,
     );
   });
 }

@@ -124,6 +124,17 @@ void main() {
     },
   );
 
+  test('maximum boosted start obeys the reduced ascent speed cap', () {
+    final profile = PlayerProfile()..infiniteBestScore = 2000000;
+    final game = BalanceGame();
+    profile.applyInfiniteStart(game);
+    game.start(gameMode: GameMode.infinite);
+    game.elapsed = 3;
+    expect(game.ascentSpeed, closeTo(206.805, 1e-10));
+    game.maxHeight = 100000;
+    expect(game.ascentSpeed, closeTo(206.805, 1e-10));
+  });
+
   test('tutorials preserve the gentle opening', () {
     final profile = PlayerProfile()..infiniteBestScore = 2000000;
     final game = BalanceGame();

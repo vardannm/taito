@@ -14,6 +14,7 @@ import 'package:balance_arcade/infinite_boss.dart';
 import 'package:balance_arcade/infinite_progress.dart';
 import 'package:balance_arcade/main.dart';
 import 'package:balance_arcade/merge.dart';
+import 'package:balance_arcade/mode_carousel.dart' show arcadeModes;
 import 'package:balance_arcade/profile.dart';
 import 'package:balance_arcade/rewards.dart';
 import 'package:flutter/foundation.dart';
@@ -95,7 +96,34 @@ const shots = playStore ? playShots : appleShots;
 /// Google Play set. Titles only label the manifest; Play images are plain UI.
 const playShots = [
   StoreShot(
-    '01-boss',
+    '01-infinite',
+    'Infinite, deep run',
+    'Keep climbing. Build your combo.',
+    'INFINITE',
+    BallCosmetic.aurora,
+    GameMode.infinite,
+    scene: InfiniteScene.mid,
+  ),
+  StoreShot(
+    '02-level-76',
+    'Classic level 76',
+    'Learn the patterns. Master the gaps.',
+    'CLASSIC',
+    BallCosmetic.steel,
+    GameMode.classic,
+    level: 76,
+  ),
+  StoreShot(
+    '03-merge',
+    'Number Merge',
+    'Match numbers. Build your chain.',
+    'NUMBER MERGE',
+    BallCosmetic.circuit,
+    GameMode.merge2048,
+  ),
+  // On phones every boss hovers under the score HUD, so it is not the opener.
+  StoreShot(
+    '04-boss',
     'Boss encounter',
     'Read the attack. Find your opening.',
     'BOSS',
@@ -105,24 +133,7 @@ const playShots = [
     bossKind: BossKind.chronoKeeper,
   ),
   StoreShot(
-    '02-infinite-mid',
-    'Infinite, deep run',
-    'Keep climbing. Build your combo.',
-    'INFINITE',
-    BallCosmetic.aurora,
-    GameMode.infinite,
-    scene: InfiniteScene.mid,
-  ),
-  StoreShot(
-    '03-shop',
-    'Gear Shop',
-    'Discover new ball worlds and gear.',
-    'GEAR & WORLDS',
-    BallCosmetic.coral,
-    null,
-  ),
-  StoreShot(
-    '04-level-23',
+    '05-level-23',
     'Classic level 23',
     'Learn the patterns. Master the gaps.',
     'CLASSIC',
@@ -131,21 +142,12 @@ const playShots = [
     level: 23,
   ),
   StoreShot(
-    '05-level-76',
-    'Classic level 76',
-    'Learn the patterns. Master the gaps.',
-    'CLASSIC',
-    BallCosmetic.steel,
-    GameMode.classic,
-    level: 76,
-  ),
-  StoreShot(
-    '06-infinite',
-    'Infinite',
-    'Find your flow.',
-    'INFINITE',
-    BallCosmetic.circuit,
-    GameMode.infinite,
+    '06-shop',
+    'Gear Shop',
+    'Discover new ball worlds and gear.',
+    'GEAR & WORLDS',
+    BallCosmetic.coral,
+    null,
   ),
 ];
 
@@ -308,6 +310,15 @@ void main() {
           );
           await tester.pump(const Duration(milliseconds: 400));
         } else {
+          // Swipe to the mode's page first, as a player does; launching a
+          // later page directly from Infinite leaves it a few pixels short.
+          final page = arcadeModes.indexOf(shot.mode!);
+          if (page > 0) {
+            state.carouselKey.currentState.select(page);
+            for (var i = 0; i < 40; i++) {
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+          }
           state.start(shot.mode!);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 700));

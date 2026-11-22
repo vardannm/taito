@@ -568,7 +568,9 @@ class BalanceGame {
                   InfiniteDifficulty.paceGrowth
             : 0);
     if (!infinite || tutorialCourse || _runStartingSpeedMultiplier <= 1) {
-      return normalSpeed;
+      return infinite
+          ? math.min(normalSpeed, InfiniteTuning.maxAscentSpeed)
+          : normalSpeed;
     }
     final t = (elapsed / InfiniteTuning.fastStartEaseSeconds).clamp(0.0, 1.0);
     final ease = t * t * (3 - 2 * t);
@@ -576,7 +578,10 @@ class BalanceGame {
         InfiniteTuning.startSpeed *
         (1 + (_runStartingSpeedMultiplier - 1) * ease);
     // Normal progression catches up to this floor; the late-run ceiling stays.
-    return math.max(normalSpeed, openingSpeed);
+    return math.min(
+      math.max(normalSpeed, openingSpeed),
+      InfiniteTuning.maxAscentSpeed,
+    );
   }
 
   final specialHazards = <SpecialHazard>[];
@@ -930,11 +935,11 @@ class BalanceGame {
     final encounterSeed = _random.nextInt(1 << 30);
     enemyDirector = EncounterDirector(encounterSeed);
     final bossRandom = math.Random(encounterSeed ^ 0xB055);
-    // Keep the opener fixed, then shuffle within each progression group.
+    // Shuffle within each progression group, including the opening trio.
     // Each boss appears once before the same order repeats in Overdrive.
     _bossOrder = List.unmodifiable([
-      BossKind.stormColossus,
-      ...([BossKind.tideHerald, BossKind.skyWarden]..shuffle(bossRandom)),
+      ...([BossKind.stormColossus, BossKind.tideHerald, BossKind.skyWarden]
+        ..shuffle(bossRandom)),
       ...([BossKind.chronoKeeper, BossKind.eclipseSeraph, BossKind.prismReaver]
         ..shuffle(bossRandom)),
       ...([BossKind.venomCrown, BossKind.novaPulsar]..shuffle(bossRandom)),

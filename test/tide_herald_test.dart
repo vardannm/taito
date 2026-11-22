@@ -8,23 +8,26 @@ InfiniteBoss herald({double top = 0, int lap = 0}) =>
     InfiniteBoss(kind: BossKind.tideHerald, top: top, lap: lap);
 
 void main() {
-  test('Colossus opens at 25,000 to 32,000; Herald is second or third', () {
-    expect(bossScoreWindows.first, (25000, 32000));
-    final thresholds = <int>{};
-    for (var seed = 0; seed < 200; seed++) {
-      final game = BalanceGame(seed: seed)..start(gameMode: GameMode.infinite);
-      expect(game.bossOrder.first, BossKind.stormColossus);
-      expect(game.nextBossKind, BossKind.stormColossus);
-      expect(
-        game.bossOrder.indexOf(BossKind.tideHerald),
-        inInclusiveRange(1, 2),
-      );
-      expect(game.bossScoreThresholds.first, inInclusiveRange(25000, 32000));
-      thresholds.add(game.bossScoreThresholds.first);
-    }
-    // The exact score still varies from run to run.
-    expect(thresholds.length, greaterThan(20));
-  });
+  test(
+    'first boss starts at 25,000 to 32,000; Herald is in the early trio',
+    () {
+      expect(bossScoreWindows.first, (25000, 32000));
+      final thresholds = <int>{};
+      for (var seed = 0; seed < 200; seed++) {
+        final game = BalanceGame(seed: seed)
+          ..start(gameMode: GameMode.infinite);
+        expect(game.nextBossKind, game.bossOrder.first);
+        expect(
+          game.bossOrder.indexOf(BossKind.tideHerald),
+          inInclusiveRange(0, 2),
+        );
+        expect(game.bossScoreThresholds.first, inInclusiveRange(25000, 32000));
+        thresholds.add(game.bossScoreThresholds.first);
+      }
+      // The exact score still varies from run to run.
+      expect(thresholds.length, greaterThan(20));
+    },
+  );
 
   test('it waits for its score, arrives once and the next boss is later', () {
     final game = run()

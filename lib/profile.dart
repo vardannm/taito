@@ -35,6 +35,28 @@ class PlayerProfile {
   });
 
   final bool unlimitedCoins;
+
+  /// Receives economy and progress events for analytics; null in tests.
+  void Function(String name, Map<String, Object> parameters)? onAnalyticsEvent;
+
+  void _earned(int coins, String source) {
+    if (coins <= 0) return;
+    onAnalyticsEvent?.call('earn_virtual_currency', {
+      'virtual_currency_name': 'coins',
+      'value': coins,
+      'source': source,
+    });
+  }
+
+  void _spent(int coins, String item) {
+    if (coins <= 0 || unlimitedCoins) return;
+    onAnalyticsEvent?.call('spend_virtual_currency', {
+      'virtual_currency_name': 'coins',
+      'value': coins,
+      'item_name': item,
+    });
+  }
+
   // Explicit development opt-in only; normal builds enforce star unlocks.
   // Never persisted as stars or completion records.
   final bool temporaryLevelAccess;
@@ -176,6 +198,7 @@ class PlayerProfile {
     if (level >= upgrade.maxLevel || !canAfford(upgrade.costAt(level)))
       return false;
     if (!unlimitedCoins) wallet -= upgrade.costAt(level);
+    _spent(upgrade.costAt(level), 'upgrade_${upgrade.name}_${level + 1}');
     survivalUpgrades[upgrade] = level + 1;
     unawaited(saveEconomy());
     return true;
@@ -256,6 +279,10 @@ class PlayerProfile {
     // Mark and credit together before awaiting, so repeated taps cannot pay twice.
     _claimedAchievements.add(achievement);
     wallet += achievement.coins;
+    onAnalyticsEvent?.call('unlock_achievement', {
+      'achievement_id': achievement.name,
+    });
+    _earned(achievement.coins, 'achievement');
     await saveEconomy();
     return true;
   }
@@ -286,24 +313,34 @@ class PlayerProfile {
     if (!dailyPrizes.canClaim(date)) return null;
     final day = dailyPrizes.nextDay;
     final String reward;
+    var coinsPaid = 0;
+    var rewardType = 'coins';
     if (!DailyPrizes.isGearDay(day)) {
-      final coins = DailyPrizes.coinReward(day);
-      wallet += coins;
-      reward = '$coins coins';
+      coinsPaid = DailyPrizes.coinReward(day);
+      wallet += coinsPaid;
+      reward = '$coinsPaid coins';
     } else {
       final ball = prizeBall;
       final rail = prizePlatform;
       if (rail != null && (platform || ball == null)) {
         ownedPlatforms.add(rail);
         reward = '${rail.label} platform';
+        rewardType = 'platform';
       } else if (ball != null) {
         ownedBalls.add(ball);
         reward = '${ball.label} ball';
+        rewardType = 'ball';
       } else {
-        wallet += 100;
+        coinsPaid = 100;
+        wallet += coinsPaid;
         reward = '100 coins';
       }
     }
+    onAnalyticsEvent?.call('daily_prize_claimed', {
+      'day': day,
+      'reward_type': rewardType,
+    });
+    _earned(coinsPaid, 'daily_prize');
     // Update before awaiting storage so rapid taps cannot claim twice.
     dailyPrizes.claimed++;
     dailyPrizes.lastClaim = DailyChallenge.day(date);
@@ -344,6 +381,7 @@ class PlayerProfile {
     bankCoins(game);
     _doubledCoinRuns[game] = game.runSerial;
     wallet += game.coinsCollected;
+    _earned(game.coinsCollected, 'ad_double');
     unawaited(saveEconomy());
     return true;
   }
@@ -356,6 +394,7 @@ class PlayerProfile {
     if (delta <= 0) return false;
     _bankedCoins[game] = (serial: game.runSerial, count: game.coinsCollected);
     wallet += delta;
+    _earned(delta, 'run_${game.mode.name}');
     unawaited(saveEconomy());
     return true;
   }
@@ -364,6 +403,7 @@ class PlayerProfile {
     if (!ownedBalls.contains(ball)) {
       if (!canAfford(ball.cost)) return false;
       if (!unlimitedCoins) wallet -= ball.cost;
+      _spent(ball.cost, 'ball_${ball.name}');
       ownedBalls.add(ball);
     }
     selectedBall = ball;
@@ -375,6 +415,7 @@ class PlayerProfile {
     if (!ownedPlatforms.contains(platform)) {
       if (!canAfford(platform.cost)) return false;
       if (!unlimitedCoins) wallet -= platform.cost;
+      _spent(platform.cost, 'platform_${platform.name}');
       ownedPlatforms.add(platform);
     }
     selectedPlatform = platform;
