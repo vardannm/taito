@@ -14,5 +14,8 @@ __pycache__/
 
 # Generated Google Play images and release archives; keep scripts and docs.
 /release/google-play/**/*.png
+# Chosen store icon (Play 512 and 1024 master used for iOS).
+!/release/google-play/icon-variants/1-refined-original.png
+!/release/google-play/icon-variants/1-refined-original-1024.png
 /release/google-play/*.zip
 /release/google-play/*.zip.sha256
