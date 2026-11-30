@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/board_painter.dart';
 import 'package:balance_arcade/game.dart';
 import 'package:balance_arcade/main.dart';
@@ -122,7 +123,7 @@ void main() {
       }
       await startWorld(tester);
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.tap(find.byTooltip('Pause'));
+      await tester.tap(findTooltip('Pause'));
       await tester.pump();
       final resume = tester.getRect(find.text('RESUME RUN'));
       expect(resume.left, greaterThanOrEqualTo(0));
@@ -134,15 +135,15 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
       await tester.pump();
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       final options = tester.element(find.text('Options'));
       expect(MediaQuery.textScalerOf(options).scale(14), greaterThan(14));
       expect(MediaQuery.sizeOf(options), size);
-      expect(find.byTooltip('Close settings'), findsOneWidget);
+      expect(findTooltip('Close settings'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Close settings'));
+      await tester.tap(findTooltip('Close settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpWidget(const SizedBox());
@@ -181,7 +182,7 @@ void main() {
           find.byKey(const ValueKey('selected-mode-title')),
         );
         expect(endless.bottom, lessThan(title.top));
-        final settings = tester.getRect(find.byTooltip('Settings'));
+        final settings = tester.getRect(findTooltip('Settings'));
         expect(settings.right, lessThanOrEqualTo(rightCutout ? 382 : 466));
         await startWorld(tester);
         final board = tester.getRect(find.byType(PivotBoard));
@@ -290,18 +291,18 @@ void main() {
       await tester.pumpWidget(ArcadeApp(profile: profile));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.ensureVisible(find.text('CHOOSE YOUR CONTROLS'));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Close settings'));
+      await tester.tap(findTooltip('Close settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await startWorld(tester);
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.tap(find.byTooltip('Pause'));
+      await tester.tap(findTooltip('Pause'));
       await tester.pump();
       expect(find.text('Paused'), findsOneWidget);
       expect(find.text('Your run is right where you left it.'), findsNothing);

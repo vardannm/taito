@@ -42,7 +42,7 @@ void main() {
     },
   );
   test(
-    'pacing is slower early, smooth throughout and retains the extreme ceiling',
+    'pacing is slower early, smooth throughout and respects the configured speed ceiling',
     () {
       final game = BalanceGame()..start(gameMode: GameMode.infinite);
       var previous = game.ascentSpeed;
@@ -58,15 +58,7 @@ void main() {
         );
         previous = game.ascentSpeed;
       }
-      expect(
-        previous,
-        InfiniteTuning.startSpeed +
-            (InfiniteTuning.baseTopSpeed - InfiniteTuning.startSpeed) *
-                InfiniteDifficulty.speedGrowth +
-            InfiniteTuning.paceSpeedBonus *
-                (InfiniteTuning.maxPace - 1) *
-                InfiniteDifficulty.paceGrowth,
-      );
+      expect(previous, InfiniteTuning.maxAscentSpeed);
       expect(InfiniteTuning.difficultyAt(900), lessThan(.35));
       expect(InfiniteTuning.difficultyAt(2400), 1);
       expect(InfiniteTuning.runDensity(1000000, 0), 0);

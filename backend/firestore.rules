@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'apple.com';
+    }
+    function recentlySignedIn() {
+      return request.auth.token.auth_time is int
+        && request.auth.token.auth_time >= request.time.toMillis() / 1000 - 300
+        && request.auth.token.auth_time <= request.time.toMillis() / 1000 + 60;
+    }
+    function active(uid) {
+      return exists(/databases/$(database)/documents/players/$(uid));
+    }
+    function validSave() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['schema', 'snapshot', 'revision', 'baseRevision', 'updatedAt'])
+        && d.keys().hasAll(['schema', 'snapshot', 'revision', 'baseRevision', 'updatedAt'])
+        && d.schema == 1
+        && d.snapshot is string && d.snapshot.size() > 0 && d.snapshot.toUtf8().size() <= 262144
+        && d.revision is string && d.revision.size() >= 16 && d.revision.size() <= 64
+        && d.updatedAt == request.time;
+    }
+    match /players/{uid} {
+      allow get: if owner(uid);
+      allow list, update: if false;
+      // Account activation happens only after an explicit fresh Apple login.
+      allow create: if owner(uid) && recentlySignedIn()
+        && request.resource.data.keys().hasOnly(['schema', 'createdAt'])
+        && request.resource.data.keys().hasAll(['schema', 'createdAt'])
+        && request.resource.data.schema == 1
+        && request.resource.data.createdAt == request.time;
+      allow delete: if owner(uid) && recentlySignedIn();
+      match /progress/{saveId} {
+        allow get: if saveId == 'current' && owner(uid) && active(uid);
+        allow list: if false;
+        allow create: if saveId == 'current' && owner(uid) && active(uid)
+          && validSave() && request.resource.data.baseRevision == null;
+        allow update: if saveId == 'current' && owner(uid) && active(uid)
+          && validSave() && request.resource.data.baseRevision == resource.data.revision
+          && request.resource.data.revision != resource.data.revision;
+        // Also permits retrying a partially completed deletion after the
+        // account marker is gone. Ordinary uploads cannot recreate that marker.
+        allow delete: if saveId == 'current' && owner(uid) && recentlySignedIn();
+      }
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

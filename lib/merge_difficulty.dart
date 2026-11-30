@@ -40,12 +40,12 @@ abstract final class MergeDifficulty {
   static const matchingChance = .4;
 
   // Minimum fresh score between gates. Later gaps grow to the head value.
-  // Raised from 900 so the first gate and later ones arrive less often.
-  static const gateInterval = 1400;
-  // Gate speed is falling speed + this nonnegative bonus (15% lower than 22).
-  static const gateSpeedBonus = 18.7;
+  // Give players more room to grow before the next horizontal gate.
+  static const gateInterval = 1800;
+  // Gates descend closer to the ball-wave speed, giving more reaction time.
+  static const gateSpeedBonus = 8.0;
   // Minimum seconds after clearing a gate before another can spawn (>= 0).
-  static const gateCooldownSeconds = 5.0;
+  static const gateCooldownSeconds = 7.0;
 
   // Integer power-of-two adjustment to gate requirements (-8..8).
   // 0 = half the head value, -1 = quarter, +1 = equal to the head.

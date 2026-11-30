@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,7 +119,7 @@ void main() {
           expect(game.mode, arcadeModes[index]);
           expectOwned(game);
           await finger.up();
-          await tester.tap(find.byTooltip('Pause'));
+          await tester.tap(findTooltip('Pause'));
           await tester.pump();
           await tester.tap(find.text('BACK TO MENU'));
           await tester.pump();
@@ -311,7 +312,7 @@ void main() {
       await startWorld(tester);
       expect(game.waitingForInput, isFalse);
       final serial = game.runSerial;
-      await tester.tap(find.byTooltip('Pause'));
+      await tester.tap(findTooltip('Pause'));
       await tester.pump();
       expect(game.paused, isTrue);
       await tester.tap(find.text('RESTART RUN'));
@@ -338,7 +339,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(BallShop), findsOneWidget);
-    await tester.tap(find.byTooltip('Done shopping'));
+    await tester.tap(findTooltip('Done shopping'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(BallShop), findsNothing);

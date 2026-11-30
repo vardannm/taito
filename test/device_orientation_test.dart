@@ -38,11 +38,11 @@ void main() {
       final frame = ValueNotifier(0);
       addTearDown(frame.dispose);
       for (final (isPhone, size, fraction) in [
-        (true, const Size(951, 669), .46),
+        (true, const Size(951, 669), .41),
         (true, const Size(669, 951), .74),
         (true, const Size(402, 874), .74),
         (false, const Size(1032, 1376), .74),
-        (false, const Size(1376, 1032), .46),
+        (false, const Size(1376, 1032), .41),
       ]) {
         tester.view.physicalSize = size;
         final game = BalanceGame()..start(gameMode: GameMode.infinite);

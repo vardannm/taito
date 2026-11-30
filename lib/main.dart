@@ -1,4 +1,5 @@
 import 'ui_audio.dart';
+import 'cloud_progress.dart';
 import 'playtest_recorder.dart';
 import 'rewarded_revive_ads.dart';
 import 'ad_consent.dart';
@@ -22,7 +23,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
-    show LicenseEntryWithLineBreaks, LicenseRegistry, kReleaseMode;
+    show
+        LicenseEntryWithLineBreaks,
+        LicenseRegistry,
+        kReleaseMode,
+        kIsWeb,
+        defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -79,6 +85,9 @@ Future<void> main() async {
   );
   final profile = PlayerProfile();
   await profile.load();
+  final cloudProgress = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+      ? CloudProgress(profile)
+      : null;
   currentUiTheme = UiTheme.named(profile.uiTheme);
   final analytics = await AppAnalytics.initialize();
   final adConsent = AdConsent();
@@ -90,6 +99,7 @@ Future<void> main() async {
     ArcadeApp(
       isIOSPhone: isIOSPhone,
       profile: profile,
+      cloudProgress: cloudProgress,
       analytics: analytics,
       reviveAds: GoogleRewardedReviveAds(
         canRequestAds: adConsent.canRequestAds,
@@ -109,8 +119,10 @@ class ArcadeApp extends StatelessWidget {
     this.adConsent,
     this.intro = false,
     this.isIOSPhone = false,
+    this.cloudProgress,
   });
   final PlayerProfile profile;
+  final CloudProgress? cloudProgress;
   final AppAnalytics? analytics;
   final RewardedReviveAds? reviveAds;
   final AdConsent? adConsent;
@@ -144,6 +156,7 @@ class ArcadeApp extends StatelessWidget {
     ),
     home: GameScreen(
       profile: profile,
+      cloudProgress: cloudProgress,
       analytics: analytics,
       reviveAds: reviveAds,
       adConsent: adConsent,
@@ -158,11 +171,13 @@ class GameScreen extends StatefulWidget {
     this.analytics,
     this.reviveAds,
     this.adConsent,
+    this.cloudProgress,
   });
   final PlayerProfile profile;
   final AppAnalytics? analytics;
   final RewardedReviveAds? reviveAds;
   final AdConsent? adConsent;
+  final CloudProgress? cloudProgress;
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
@@ -297,6 +312,7 @@ class _GameScreenState extends State<GameScreen>
     loggedTutorialStep = profile.tutorial.step;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(widget.adConsent?.initialize());
+      if (mounted) widget.cloudProgress?.start();
     });
     entrance =
         AnimationController(
@@ -335,6 +351,28 @@ class _GameScreenState extends State<GameScreen>
     };
     WidgetsBinding.instance.addObserver(this);
     HardwareKeyboard.instance.addHandler(onKey);
+    final cloud = widget.cloudProgress;
+    if (cloud != null) {
+      cloud.canRestore = () =>
+          mounted && game.waitingForInput && !returning && !adBusy;
+      cloud.onWillRestore = () {
+        clearControls();
+        game.inputLocked = true;
+      };
+      cloud.onRestored = () {
+        if (!mounted) return;
+        setState(() {
+          entrance.value =
+              tutorialActive &&
+                  (tutorialStep.inInfinite ||
+                      tutorialStep == TutorialStep.classicPlay)
+              ? 1
+              : 0;
+          prepareWorld(tutorialOnLevels ? 1 : 0);
+        });
+        syncMusic();
+      };
+    }
     if (tutorialActive &&
         [
           TutorialStep.shopBall,
@@ -1222,10 +1260,13 @@ class _GameScreenState extends State<GameScreen>
       );
       returning = false;
     });
+    unawaited(widget.cloudProgress?.sync());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed)
+      unawaited(widget.cloudProgress?.sync());
     if (state == AppLifecycleState.paused) {
       // The OS may end the process while in the background.
       unawaited(
@@ -1269,6 +1310,7 @@ class _GameScreenState extends State<GameScreen>
     hud.dispose();
     backdrop.dispose();
     feedback.dispose();
+    widget.cloudProgress?.dispose();
     super.dispose();
   }
 
@@ -1312,6 +1354,11 @@ class _GameScreenState extends State<GameScreen>
     }
     unawaited(home());
   }
+
+  List<int> get twoFingerHintSides =>
+      tutorialBoard && tutorialStep == TutorialStep.controls
+      ? const [0]
+      : const [0, 1];
 
   Widget? tutorialOverlay() {
     if (!tutorialActive ||
@@ -1376,7 +1423,7 @@ class _GameScreenState extends State<GameScreen>
               Icons.swipe_vertical_rounded,
               desktop
                   ? 'Press S or ↓ to lower one end. The ball rolls toward that side.'
-                  : 'Drag down on either highlighted side. The ball rolls toward the lower end.',
+                  : 'Drag down on the highlighted left side. The ball rolls toward the lower end.',
             ),
             TutorialStep.controlsLift when twoFinger => (
               desktop ? 'Lift both ends' : 'Lift with both thumbs',
@@ -1570,7 +1617,7 @@ class _GameScreenState extends State<GameScreen>
             );
           } else if (twoFinger) {
             final viewport = boardViewport(board.size);
-            for (final side in [0, 1]) {
+            for (final side in twoFingerHintSides) {
               final anchor = TwoFingerFeedbackPainter.halfCenter(
                 viewport,
                 game,
@@ -1822,7 +1869,8 @@ class _GameScreenState extends State<GameScreen>
                                       ),
                                     ],
                                   ),
-                                if ((game.infinite || game.merging) && !offeringRevive)
+                                if ((game.infinite || game.merging) &&
+                                    !offeringRevive)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 6),
                                     child: coinChip(menuText),
@@ -2119,7 +2167,8 @@ class _GameScreenState extends State<GameScreen>
                                     ],
                                   ),
                                 ),
-                              if ((game.infinite || game.merging) && !offeringRevive)
+                              if ((game.infinite || game.merging) &&
+                                  !offeringRevive)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 6),
                                   child: FittedBox(
@@ -2276,6 +2325,7 @@ class _GameScreenState extends State<GameScreen>
               key: boardKey,
               game: game,
               frame: frame,
+              twoFingerHintSides: twoFingerHintSides,
               fillWidth: expansion,
               fitHeight: MediaQuery.viewPaddingOf(context).horizontal > 0,
               bottomInset:
@@ -2787,7 +2837,9 @@ class _GameScreenState extends State<GameScreen>
                                           decoration: BoxDecoration(
                                             color: selectedMode == mode
                                                 ? menuGold
-                                                : menuSceneryMuted.withAlpha(80),
+                                                : menuSceneryMuted.withAlpha(
+                                                    80,
+                                                  ),
                                             borderRadius: BorderRadius.circular(
                                               4,
                                             ),
@@ -2855,12 +2907,28 @@ class _GameScreenState extends State<GameScreen>
           )!;
           final ready =
               game.waitingForInput && !returning && entrance.isDismissed;
-          final menuScale = wideMenuScale(MediaQuery.sizeOf(context));
-          final landscapeMenu = usesLandscapeMenu(MediaQuery.sizeOf(context));
+          final window = MediaQuery.sizeOf(context);
+          final landscapeMenu = usesLandscapeMenu(window);
+          const compactHeaderHeight = 64.0, compactFooterHeight = 284.0;
+          // Short landscape windows must fit both the header and footer after
+          // scaling, including the device's safe insets.
+          final menuScale = compactMenu && landscapeMenu
+              ? math.min(
+                  wideMenuScale(window),
+                  (window.height -
+                          MediaQuery.paddingOf(context).vertical -
+                          compactHeaderHeight) /
+                      compactFooterHeight,
+                )
+              : wideMenuScale(window);
           final menuFooterWidth = 460.0 * menuScale;
-          final menuHeaderHeight = compactMenu ? 64.0 : 88.0 * menuScale;
+          final menuHeaderHeight = compactMenu
+              ? compactHeaderHeight
+              : 88.0 * menuScale;
           final headerHeight = menuHeaderHeight * (1 - expansion);
-          final menuFooterHeight = compactMenu ? 284.0 : 310.0 * menuScale;
+          final menuFooterHeight = compactMenu
+              ? compactFooterHeight
+              : 310.0 * menuScale;
           final menuGap = compactMenu ? 4.0 : 12.0;
           final controlHeight = bottomControlHeight(context);
           final stageBackground = Color.lerp(
@@ -3385,16 +3453,15 @@ class _GameScreenState extends State<GameScreen>
                 if (celebrateLevel)
                   const Positioned.fill(child: LevelFireworks()),
                 Center(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding:
-                          const EdgeInsets.all(25) +
-                          (game.paused
-                              ? MediaQuery.paddingOf(context)
-                              : EdgeInsets.zero),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.all(25) +
+                        (game.paused
+                            ? MediaQuery.paddingOf(context)
+                            : EdgeInsets.zero),
+                    child: LayoutBuilder(
+                      builder: (context, bounds) {
+                        final details = <Widget>[
                           Icon(
                             game.paused
                                 ? Icons.pause_circle_outline
@@ -3438,21 +3505,6 @@ class _GameScreenState extends State<GameScreen>
                                   : 'RUN COMPLETE',
                               style: label(brass),
                             ),
-                            if (tutorialActive &&
-                                tutorialStep == TutorialStep.dailyChallenge &&
-                                game.mode == GameMode.classic &&
-                                game.level == 1)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: TutorialCard(
-                                  title: 'Daily Challenge',
-                                  icon: Icons.today_rounded,
-                                  lesson: tutorialStep.lesson,
-                                  lessons: TutorialStep.lessons,
-                                  message:
-                                      'Try a new board each day. Go back to the menu and tap Modes to finish the tutorial.',
-                                ),
-                              ),
                             const SizedBox(height: 8),
                             if (game.mode != GameMode.classic)
                               Text(
@@ -3544,6 +3596,8 @@ class _GameScreenState extends State<GameScreen>
                             const SizedBox(height: 20),
                             pauseAudioControls(),
                           ],
+                        ];
+                        final actions = <Widget>[
                           const SizedBox(height: 22),
                           SizedBox(
                             width: double.infinity,
@@ -3644,7 +3698,8 @@ class _GameScreenState extends State<GameScreen>
                                 challengeDate: game.dailyDate,
                               ),
                             ),
-                          if (tutorialActive)
+                          if (tutorialActive &&
+                              !profile.tutorial.gameplayComplete)
                             TextButton(
                               onPressed: uiAction(context, skipTutorial),
                               child: const Text('Skip Tutorial'),
@@ -3654,8 +3709,35 @@ class _GameScreenState extends State<GameScreen>
                             Icons.home_outlined,
                             home,
                           ),
-                        ],
-                      ),
+                        ];
+                        final tutorialResult =
+                            game.finished &&
+                            tutorialActive &&
+                            tutorialStep == TutorialStep.dailyChallenge &&
+                            game.mode == GameMode.classic &&
+                            game.level == 1;
+                        if (tutorialResult && bounds.maxHeight >= 400) {
+                          return Column(
+                            children: [
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: details,
+                                  ),
+                                ),
+                              ),
+                              ...actions,
+                            ],
+                          );
+                        }
+                        return SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [...details, ...actions],
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -3821,6 +3903,7 @@ class _GameScreenState extends State<GameScreen>
       MaterialPageRoute<void>(
         builder: (_) => ClubScreen(
           profile: profile,
+          cloudProgress: widget.cloudProgress,
           // The playtest recorder is a study tool, not a player feature.
           recorder: kReleaseMode ? null : playtest,
           onPlay: (mode, level, date) {
@@ -3872,7 +3955,7 @@ class _GameScreenState extends State<GameScreen>
                   icon: Icons.privacy_tip_outlined,
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute(
-                      builder: (_) => const PrivacyPolicyPage(),
+                      builder: (_) => PrivacyPolicyPage(analytics: analytics),
                     ),
                   ),
                 ),
@@ -3903,28 +3986,6 @@ class _GameScreenState extends State<GameScreen>
                           )
                         : const SizedBox.shrink(),
                   ),
-                SwitchListTile.adaptive(
-                  key: const ValueKey('analytics-opt-in'),
-                  title: const Text('Share gameplay analytics'),
-                  subtitle: const Text(
-                    'On by default. Turn off to stop sharing gameplay usage data.',
-                  ),
-                  value: analytics.collectionEnabled,
-                  onChanged: uiChange(context, (enabled) async {
-                    final saved = await analytics.setCollectionEnabled(enabled);
-                    if (!context.mounted) return;
-                    update(() {});
-                    if (!saved)
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Could not update analytics. Please try again.',
-                          ),
-                        ),
-                      );
-                  }),
-                ),
-                const SizedBox(height: 14),
                 const MenuSection('Choose your controls'),
                 const SizedBox(height: 12),
                 ControlOptions(

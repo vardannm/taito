@@ -11,6 +11,10 @@ firebase-debug*.log
 artifacts/
 __pycache__/
 *.pyc
+backend/node_modules/
+backend/firestore-debug.log
+/firestore-debug.log
+/.firebase/
 
 # Generated Google Play images and release archives; keep scripts and docs.
 /release/google-play/**/*.png

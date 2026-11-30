@@ -1,13 +1,17 @@
 {
   "title": "Rollrise Privacy Policy",
-  "updated": "2026-11-18",
+  "updated": "2026-11-25",
   "publisher": "Vardan Torosyan",
   "contactEmail": "vardan.torosyan40@gmail.com",
   "publicUrl": "https://gilt-ead46.web.app/privacy-policy.html",
   "sections": [
     {
       "title": "Your game data",
-      "body": "Rollrise stores progress, scores, earned coins, equipment, achievements, tutorial progress, settings, and saved friend challenges on your device. These records support gameplay and are not automatically uploaded to a Rollrise server. Rollrise does not require an account. Your operating system may include app data in device backups, depending on your backup settings."
+      "body": "Rollrise stores progress, scores, earned coins, equipment, achievements, tutorial progress, settings, and saved friend challenges on your device. These records support offline gameplay. On iPhone and iPad, you can optionally sign in with Apple to save progress to your Rollrise account and restore it on another device. You can play without signing in. Your operating system may also include app data in device backups, depending on your backup settings."
+    },
+    {
+      "title": "Apple account saves",
+      "body": "When you choose Sign in with Apple, Apple authenticates you and Google Firebase Authentication maintains your Rollrise game account. Rollrise does not ask for your Apple password and does not request your name or email address for progress saving. Firebase processes the Apple identity token and app-specific account identifiers to associate your game save with your account. Cloud Firestore stores progress, earned coins, owned equipment, achievements and reward claims, scores, tutorial progress, and control and audio preferences. Only the authenticated account can access its save through the app; the publisher administers the Firebase project. These saves use the game’s Firebase backend, not your personal iCloud storage allowance. The save payload is not sent to advertising or gameplay analytics. Offline progress remains on the device and sync is retried later while signed in. If two devices have different progress, you choose which save to use; coin balances are not combined. Saved friend challenges and playtest reports are not included in account saves."
     },
     {
       "title": "Backups, challenges, and playtests",
@@ -19,7 +23,7 @@
     },
     {
       "title": "Analytics",
-      "body": "Analytics collection is enabled automatically on first launch on Android and iOS. You can turn it off or back on using Share gameplay analytics in Options. Your saved choice is respected on later launches and app updates. When enabled on Android and iOS, Rollrise uses Google Analytics for Firebase to understand how the game is used and improve it. When enabled, it sends mode selections, run starts and finishes, shop opens, control scheme, level, practice status, score, outcome, and run duration to Google. The SDK also collects standard app-usage events, app and device information, and installation or device identifiers. We do not attach your challenge name, email, or a custom user ID to gameplay events. Google processes and retains analytics data under its policies and the project's analytics settings. Advertising services may separately process measurement data when you request an ad."
+      "body": "Analytics collection starts disabled on iOS. Rollrise waits for your saved analytics choice or for Google's consent platform to return a regional decision. Where that decision indicates that privacy rules apply, analytics stays off unless you enable Share gameplay analytics in Options > Privacy Policy. In other regions, analytics may be enabled after the consent check finishes. If the region is unknown, analytics remains off until a decision is available. You can turn analytics off or back on in Options > Privacy Policy, and your explicit saved choice is respected on later launches and app updates. When enabled on Android and iOS, Rollrise uses Google Analytics for Firebase to understand how the game is used and improve it. It sends mode selections, screen views, tutorial progress, run starts and finishes, boss encounters, rewarded-ad offers and outcomes, shop opens, control scheme, level, practice status, score, outcome, coins, distance, and run duration to Google. The SDK also collects standard app-usage events, app and device information, and installation or device identifiers. We do not attach your challenge name, email, or a custom user ID to gameplay events. The app disables Firebase advertising storage, advertising user data, and ad-personalization consent signals when it applies its analytics choice. Google processes and retains analytics data under its policies and the project's analytics settings. Google Mobile Ads separately processes advertising and measurement data when you request an ad."
     },
     {
       "title": "Permissions and access",
@@ -27,11 +31,11 @@
     },
     {
       "title": "Retention and your choices",
-      "body": "Local progress remains in app storage until that storage is removed. On iOS, deleting the app removes its local app storage; offloading the app can retain it. Exported copies and device backups may remain separately, so manage those copies too. Google controls retention of data processed by its advertising services under its policies. Skipping rewarded ads avoids new ad requests from Rollrise."
+      "body": "Local progress remains in app storage until that storage is removed. On iOS, deleting the app removes its local app storage; offloading the app can retain it. Signing out stops account sync and leaves device progress and the existing cloud save in place. You can request removal of your Rollrise account and active cloud save using Delete Account in the Progress section; Apple asks you to verify your identity first. The confirmation explains that device progress remains locally. If deletion is interrupted, uploads are paused and you can retry deletion. Firebase may retain operational records or backup copies according to its service policies. Manual exported copies and device backups remain separately under their recipients’ control. Google controls retention of data processed by its advertising services under its policies. Skipping rewarded ads avoids new ad requests from Rollrise."
     },
     {
       "title": "Children",
-      "body": "Rollrise does not ask players to provide their age or create an account. Parents and guardians should supervise any sharing of challenge names, backups, or reports, and use device controls to manage access to advertising."
+      "body": "Rollrise does not ask players to provide their age. Apple sign-in for account saves is optional. Parents and guardians should supervise sharing of challenge names, backups, or reports, and use device controls to manage account access and advertising."
     },
     {
       "title": "Policy updates",

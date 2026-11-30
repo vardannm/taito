@@ -9,11 +9,12 @@ import 'game_test.dart' show placeAt, advance;
 
 void main() {
   test(
-    'boards after the introductory level scatter targets and remain deterministic',
+    'authored target sequences are distinct, spread out and deterministic',
     () {
       for (var n = 2; n <= ClassicLevels.count; n++) {
         final a = ClassicLevels.build(n), b = ClassicLevels.build(n);
-        final targets = a.where((h) => h.target > 0).toList();
+        final targets = a.where((h) => h.target > 0).toList()
+          ..sort((a, b) => a.target.compareTo(b.target));
         expect(targets.length, 10);
         expect(a.map((h) => '${h.x}/${h.y}'), b.map((h) => '${h.x}/${h.y}'));
         expect(
@@ -29,12 +30,19 @@ void main() {
             up++;
           }
           expect(
-            (targets[i].x - targets[i - 1].x).abs(),
-            greaterThanOrEqualTo(75),
+            math.sqrt(
+              math.pow(targets[i].x - targets[i - 1].x, 2) +
+                  math.pow(targets[i].y - targets[i - 1].y, 2),
+            ),
+            greaterThan(8.5 * (targets[i].size + targets[i - 1].size)),
+            reason: 'Level $n: consecutive target openings do not overlap',
           );
         }
-        expect(up, greaterThanOrEqualTo(2));
-        expect(down, greaterThanOrEqualTo(2));
+        // Level 20's authored rows teach the first roaming hole on a climb.
+        if (n != 20) {
+          expect(up, greaterThanOrEqualTo(2), reason: 'Level $n');
+          expect(down, greaterThanOrEqualTo(2), reason: 'Level $n');
+        }
       }
     },
   );

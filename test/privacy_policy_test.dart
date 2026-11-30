@@ -1,12 +1,14 @@
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/game.dart';
+import 'package:balance_arcade/app_analytics.dart';
+import 'package:balance_arcade/main.dart';
 import 'package:balance_arcade/privacy_policy.dart';
+import 'package:balance_arcade/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
-
-import 'start_flow_test.dart' show launch;
 
 void main() {
   String? copiedText;
@@ -28,15 +30,34 @@ void main() {
   });
 
   testWidgets(
-    'privacy policy is readable from Settings offline and returns to Settings',
+    'privacy policy stays reachable offline and preserves analytics choice',
     (tester) async {
       await tester.runAsync(
         () => rootBundle.loadString('assets/privacy/policy.json'),
       );
-      await launch(tester, ControlMode.oneFinger);
-      await tester.tap(find.byTooltip('Settings'));
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final choices = <bool>[];
+      final analytics = AppAnalytics(
+        send: (_, _) async {},
+        changeCollection: (allow) async => choices.add(allow),
+      );
+      await tester.pumpWidget(
+        ArcadeApp(
+          profile: PlayerProfile()
+            ..tutorialSeen = true
+            ..sound = false
+            ..haptics = false
+            ..controlMode = ControlMode.oneFinger,
+          analytics: analytics,
+        ),
+      );
+      await tester.pump();
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
+      expect(find.byKey(const ValueKey('analytics-opt-in')), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('privacy-policy')));
       await tester.tap(find.byKey(const ValueKey('privacy-policy')));
       await tester.pump();
@@ -47,16 +68,30 @@ void main() {
       await tester.pump();
       expect(find.text('Your game data'), findsOneWidget);
       expect(
-        find.textContaining('not automatically uploaded to a Rollrise server'),
+        find.textContaining('You can play without signing in.'),
         findsOneWidget,
       );
+      final analyticsSwitch = find.byKey(const ValueKey('analytics-opt-in'));
+      await tester.ensureVisible(analyticsSwitch);
+      await tester.tap(analyticsSwitch);
+      await tester.pump();
+      expect(choices, [false]);
+      expect(analytics.collectionEnabled, isFalse);
+      expect(tester.widget<SwitchListTile>(analyticsSwitch).value, isFalse);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Close privacy policy'));
+      await tester.ensureVisible(findTooltip('Close privacy policy'));
+      await tester.tap(findTooltip('Close privacy policy'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
       await tester.pump();
       expect(find.byType(PrivacyPolicyPage), findsNothing);
       expect(find.byKey(const ValueKey('privacy-policy')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('privacy-policy')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.runAsync(() async {});
+      await tester.pump();
+      expect(tester.widget<SwitchListTile>(analyticsSwitch).value, isFalse);
       await tester.pumpWidget(const SizedBox());
     },
   );

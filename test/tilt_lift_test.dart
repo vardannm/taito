@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:balance_arcade/game.dart';
@@ -24,7 +25,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     final game = await launch(tester, ControlMode.oneFinger);
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findTooltip('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('control-tiltLift')), findsNothing);

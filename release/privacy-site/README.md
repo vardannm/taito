@@ -8,5 +8,9 @@ index.html, then deploy using scripts/firebase.ps1 with:
 
     deploy --only hosting --config firebase.privacy.json --project gilt-ead46
 
-Verified public HTTP 200 on 19 October 2026. Current policy describes the current
-sample-ad and analytics implementation; review it when those behaviors change.
+The 23 November 2026 policy was published with owner approval and verified as
+HTTP 200 with an exact byte match at both the site root and policy URL. It
+describes production rewarded ads, consent-gated analytics, and optional Apple
+sign-in with Firebase account saves and in-app deletion. `app-ads.txt` remains
+unchanged. Firebase CLI credentials are stored only in the ignored local tools
+configuration; never commit them.

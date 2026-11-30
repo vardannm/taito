@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/board_painter.dart';
 import 'package:balance_arcade/capture_main.dart';
 import 'package:balance_arcade/capture_run.dart';
@@ -91,7 +92,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
       final board = find.byType(PivotBoard);
       final game = tester.widget<PivotBoard>(board).game;
-      expect(find.byTooltip('Pause'), findsNothing);
+      expect(findTooltip('Pause'), findsNothing);
       if (size.width >= 600) {
         expect(
           tester.getCenter(find.byKey(const ValueKey('infinite-score'))).dx,
@@ -143,7 +144,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump();
-      expect(find.byTooltip('Pause'), findsNothing);
+      expect(findTooltip('Pause'), findsNothing);
       expect(
         tester.getCenter(find.byKey(const ValueKey('infinite-score'))).dx,
         closeTo(557, .01),
@@ -217,7 +218,7 @@ void main() {
     final autosaved = await storage.getString(captureSaveKey);
     expect(autosaved, isNotNull);
     CapturePlayer(CaptureFile.decode(autosaved!)).verify();
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(findTooltip('Pause'));
     await tester.pump();
     expect(find.text('Paused'), findsOneWidget);
     await tester.tap(find.text('FINISH & SAVE'));

@@ -250,13 +250,7 @@ void main() {
       expect(g.ascentSpeed - before, lessThan(.01));
       g.maxHeight = 90000;
       expect(g.paceLevel, 5);
-      expect(
-        g.ascentSpeed,
-        InfiniteTuning.startSpeed +
-            (InfiniteTuning.baseTopSpeed - InfiniteTuning.startSpeed) *
-                InfiniteDifficulty.speedGrowth +
-            InfiniteTuning.paceSpeedBonus * 4 * InfiniteDifficulty.paceGrowth,
-      );
+      expect(g.ascentSpeed, InfiniteTuning.maxAscentSpeed);
       g.infiniteStartingPace = 3;
       g.start(gameMode: GameMode.infinite);
       expect(g.paceLevel, 3);

@@ -12,6 +12,7 @@ class TwoFingerFeedbackPainter extends CustomPainter {
     this.viewport,
     this.fingers, {
     this.arrows = true,
+    this.hintSides = const [0, 1],
     super.repaint,
   });
   final BalanceGame game;
@@ -22,6 +23,7 @@ class TwoFingerFeedbackPainter extends CustomPainter {
 
   /// False while an animated ControlHint already demonstrates the drag.
   final bool arrows;
+  final List<int> hintSides;
 
   /// Middle of a half at a comfortable thumb height near its platform end.
   static Offset halfCenter(BoardViewport view, BalanceGame game, int side) {
@@ -68,7 +70,7 @@ class TwoFingerFeedbackPainter extends CustomPainter {
       for (var y = area.top + 10; y < area.bottom - 10; y += 14) {
         canvas.drawLine(Offset(middle, y), Offset(middle, y + 7), line);
       }
-      for (final side in arrows ? [0, 1] : const <int>[]) {
+      for (final side in arrows ? hintSides : const <int>[]) {
         final center = halfCenter(view, game, side);
         final arrow = Paint()
           ..color = cream.withValues(alpha: .7 * hint)

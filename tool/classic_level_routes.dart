@@ -9,6 +9,7 @@ List<(double, double)>? routeToTarget(
   ClassicLevelDefinition level,
   Hole target, {
   double holeClearance = 16,
+  double Function(Hole hole)? clearanceForHole,
 }) {
   const columns = 77, rows = 124, step = 4.0;
   const start =
@@ -20,7 +21,8 @@ List<(double, double)>? routeToTarget(
     for (final h in level.holes) {
       if (identical(h, target)) continue;
       final dx = x - h.x, dy = y - h.y;
-      if (dx * dx + dy * dy < holeClearance * holeClearance) {
+      final clearance = clearanceForHole?.call(h) ?? holeClearance;
+      if (dx * dx + dy * dy < clearance * clearance) {
         blocked[cell] = 1;
         break;
       }

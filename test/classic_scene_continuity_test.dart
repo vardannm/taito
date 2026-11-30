@@ -80,7 +80,7 @@ void main() {
   );
 
   test(
-    'spiders retain chase progress and keep moving while the ball returns',
+    'spiders call off pursuit and keep moving while the ball returns',
     () {
       final game = BalanceGame()..start(levelNumber: 31);
       final spider = game.spiders.first;
@@ -94,7 +94,7 @@ void main() {
       advance(game, 1.2);
       expect(game.phase, GamePhase.playing);
       expect(game.spiders.first, same(spider));
-      expect(spider.chasing, isTrue);
+      expect(spider.chasing, isFalse);
       expect(spider.time, greaterThan(1.4));
       expect(game.lives, 3);
       game.start(levelNumber: 31);

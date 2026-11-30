@@ -321,21 +321,42 @@ void main() {
       expect(p.tutorial.step, TutorialStep.controls);
       final spotlight = find.byType(TutorialSpotlight);
       final layer = tester.renderObject<RenderBox>(spotlight);
-      final targets = tester
-          .widget<TutorialSpotlight>(spotlight)
-          .targets(layer);
-      expect(targets, hasLength(2));
-      for (final side in [0, 1]) {
-        final center = layer.localToGlobal(targets[side].center);
+      void expectHighlightedSides(List<int> sides) {
         expect(
-          (center - twoFingerContact(tester, side)).distance,
-          lessThan(.01),
+          tester.widget<PivotBoard>(find.byType(PivotBoard)).twoFingerHintSides,
+          sides,
         );
+        final feedback = tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((widget) => widget.painter)
+            .whereType<TwoFingerFeedbackPainter>()
+            .single;
+        expect(feedback.hintSides, sides);
+        final targets = tester
+            .widget<TutorialSpotlight>(spotlight)
+            .targets(layer);
+        expect(targets, hasLength(sides.length));
+        for (var i = 0; i < sides.length; i++) {
+          final center = layer.localToGlobal(targets[i].center);
+          expect(
+            (center - twoFingerContact(tester, sides[i])).distance,
+            lessThan(.01),
+          );
+        }
       }
+
+      expectHighlightedSides([0]);
+      expect(
+        find.text(
+          'Drag down on the highlighted left side. The ball rolls toward the lower end.',
+        ),
+        findsOneWidget,
+      );
       final left = await tester.startGesture(twoFingerContact(tester, 0));
       await left.moveBy(const Offset(0, 30));
       await frames(tester, 2);
       expect(p.tutorial.step, TutorialStep.controlsLift);
+      expectHighlightedSides([0, 1]);
       await left.moveBy(const Offset(0, -30));
       await frames(tester, 2);
       expect(p.tutorial.step, TutorialStep.controlsLift);
@@ -344,6 +365,7 @@ void main() {
       await right.moveBy(const Offset(0, -30));
       await frames(tester, 2);
       expect(p.tutorial.step, TutorialStep.controlsRegrab);
+      expectHighlightedSides([0, 1]);
       await left.up();
       await right.moveBy(const Offset(0, -20));
       await frames(tester, 2);
@@ -488,7 +510,7 @@ void main() {
   }
 
   testWidgets(
-    'shop actions lead to Level 1, then a win shows the Daily lesson immediately',
+    'shop actions lead to Level 1, then the Daily lesson waits for the menu',
     (tester) async {
       final p = profileAt(TutorialStep.shop)..wallet = 1;
       await launch(tester, p);
@@ -526,8 +548,8 @@ void main() {
       await frames(tester, 2);
       expect(p.tutorial.step, TutorialStep.dailyChallenge);
       expect(p.tutorial.gameplayComplete, isTrue);
-      expect(find.text('TUTORIAL · 11 OF 11'), findsOneWidget);
-      expect(find.text('Daily Challenge'), findsOneWidget);
+      expect(find.text('TUTORIAL · 11 OF 11'), findsNothing);
+      expect(find.text('Daily Challenge'), findsNothing);
       final levels = find.text('LEVELS');
       await tester.ensureVisible(levels);
       await tester.tap(levels);
@@ -543,6 +565,7 @@ void main() {
       await frames(tester, 35);
       // The win moved Classic on, without tapping Next Level.
       expect(p.classicLevel, 2);
+      expect(find.text('TUTORIAL · 11 OF 11'), findsOneWidget);
       expect(find.textContaining('Daily Challenge:'), findsOneWidget);
       await tester.tap(menuButton('Modes'));
       await frames(tester);
@@ -551,6 +574,49 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+  for (final (size, textScale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 568), 1.6),
+  ]) {
+    testWidgets(
+      'Level 1 success buttons stay visible at $size, text $textScale',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = textScale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final p = profileAt(TutorialStep.classicPlay);
+        await launch(tester, p, size: size);
+        tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+        tester.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
+        await tester.tapAt(twoFingerContact(tester, 0));
+        await frames(tester, 2);
+        final game = currentGame(tester);
+        game.won = true;
+        game.completed = 10;
+        game.phase = GamePhase.over;
+        await frames(tester, 2);
+        expect(p.tutorial.step, TutorialStep.dailyChallenge);
+        expect(find.text('Daily Challenge'), findsNothing);
+        for (final label in [
+          'NEXT LEVEL',
+          'LEVELS',
+          'RETRY THIS BOARD',
+          'BACK TO MENU',
+        ]) {
+          expect(find.text(label).hitTestable(), findsOneWidget, reason: label);
+        }
+        await tester.tap(find.text('BACK TO MENU'));
+        await frames(tester, 35);
+        expect(find.text('TUTORIAL · 11 OF 11'), findsOneWidget);
+        expect(find.text('Daily Challenge'), findsOneWidget);
+        await tester.tap(menuButton('Modes'));
+        await frames(tester);
+        expect(p.tutorial.step, TutorialStep.completed);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   testWidgets('a Level 1 loss lets the player finish the tutorial', (
     tester,
   ) async {

@@ -1,6 +1,39 @@
 # Rollrise AdMob preparation
 
-Updated 18 November 2026.
+Updated 24 November 2026.
+
+## Current iOS consent setup
+
+With owner approval, three iOS-only messages were published and verified in the
+AdMob console on 23 November. Existing Android messages were preserved:
+
+- **Rollrise iOS - European consent**: English, EEA/UK/Switzerland; Consent,
+  Do not consent in all listed regions, and Manage options.
+- **Rollrise iOS - US privacy choices**: English (US), all current and future
+  supported US states, Google's sale/sharing opt-out controls.
+- **Rollrise iOS - Apple tracking choice**: English (US), neutral explanation
+  that both Apple permission choices preserve game features and rewards.
+
+The iOS app's policy URL is the published current policy at
+`https://gilt-ead46.web.app/privacy-policy.html`. `NSUserTrackingUsageDescription`
+is present, and `AppTrackingTransparency.framework` is explicitly linked in
+the current production archive. UMP handles the applicable permission flow.
+All 27 focused consent/reward/analytics tests pass. First rewarded playback
+was previously confirmed on the iPhone with test ads; regional form and ATT
+delivery have not been verified on a physical device. The owner explicitly
+waived remaining manual QA before publication. Do not mark those cases passed.
+AdMob advised that published messages may take up to an hour to propagate.
+
+The policy is published and verified at both the site root and policy URL;
+`app-ads.txt` is preserved. See release evidence under
+`artifacts/ios-release-2026-11-23/` for the live verification and consent record.
+
+The older dated setup notes below are historical evidence; their iOS consent
+and current analytics-default descriptions are superseded by this section and
+the current bundled policy. iOS analytics starts disabled until an explicit
+saved choice or known regional default; advertising consent signals remain off
+for Firebase Analytics. Final privacy labels include the SDK collection even
+when features are optional.
 
 ## Production configuration checked — 18 November 2026
 

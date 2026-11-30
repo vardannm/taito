@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -212,15 +213,26 @@ void main() {
     expect(p.dailyRecord('2026-02-14').attempts, 1);
   });
   test(
-    'pickup candidates sit near traps clear of holes and spider territories',
+    'optional pickup candidates are deterministic and clear of holes and territories',
     () {
       for (var level = 1; level <= 50; level++) {
         final g = BalanceGame()..start(levelNumber: level);
         final candidates = ClassicLevels.coinsFor(g.board, g.spiders);
         expect(
           candidates.length,
-          inInclusiveRange(2, 3),
+          inInclusiveRange(0, 3),
           reason: 'Level $level',
+        );
+        expect(
+          candidates.map((c) => (c.x, c.y)),
+          ClassicLevels.coinsFor(g.board, g.spiders).map((c) => (c.x, c.y)),
+        );
+        if (level <= 18) expect(candidates.length, greaterThanOrEqualTo(2));
+        if (g.board.every((h) => h.target > 0)) expect(candidates, isEmpty);
+        expect(
+          g.levelStar,
+          isNotNull,
+          reason: 'Level $level still has a collectible star',
         );
         for (final c in candidates) {
           expect(
@@ -419,7 +431,7 @@ void main() {
       ..sound = false
       ..haptics = false;
     await tester.pumpWidget(ArcadeApp(profile: p));
-    await tester.tap(find.byTooltip('Modes'));
+    await tester.tap(findTooltip('Modes'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('DAILY'));

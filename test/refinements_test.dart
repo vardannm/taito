@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:balance_arcade/game.dart';
@@ -270,7 +271,7 @@ void main() {
         ..sound = false
         ..haptics = false;
       await tester.pumpWidget(ArcadeApp(profile: p));
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(ControlOptions), findsOneWidget);
@@ -281,7 +282,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('control-twoFinger')));
       await tester.pump();
       expect(p.controlMode, ControlMode.twoFinger);
-      expect(find.byType(Slider), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ControlOptions),
+          matching: find.byType(Slider),
+        ),
+        findsNothing,
+      );
       expect(find.text('Fine tune your movement'), findsNothing);
       expect(p.twoFingerSensitivity, 1);
       expect(tester.takeException(), isNull);

@@ -73,6 +73,24 @@ void main() {
     });
   }
 
+  testWidgets('short landscape menu keeps controls clear of safe insets', (
+    tester,
+  ) async {
+    await launchControls(tester, const Size(844, 390));
+    tester.view.padding = FakeViewPadding(left: 88, right: 88, bottom: 42);
+    await tester.pump();
+    final play = find.byKey(const ValueKey('menu-play'));
+    expect(play.hitTestable(), findsOneWidget);
+    expect(tester.getRect(play).height, greaterThanOrEqualTo(48));
+    expect(tester.getRect(play).bottom, lessThanOrEqualTo(369));
+    expect(
+      tester.getRect(find.byKey(const ValueKey('mode-2'))).bottom,
+      lessThanOrEqualTo(369),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'unfolding updates an open Settings sheet and folding restores the pad choice',
     (tester) async {

@@ -186,29 +186,37 @@ void main() {
     },
   );
 
-  test('recoil follows volleys and charging builds during a warning', () {
-    for (final kind in BossKind.values) {
+  for (final kind in BossKind.values) {
+    test('$kind recoil follows its volley and charge follows its warning', () {
+      final volleyAt = switch (kind) {
+        BossKind.prismReaver || BossKind.novaPulsar => 3.7,
+        BossKind.venomCrown => 3.5,
+        BossKind.chronoKeeper => 3.15,
+        _ => 2.6,
+      };
       final boss = InfiniteBoss(kind: kind);
-      boss.step(
-        kind == BossKind.prismReaver || kind == BossKind.novaPulsar
-            ? 3.7
-            : kind == BossKind.venomCrown
-            ? 3.5
-            : 2.6,
-        target: (x: 180, y: 430),
-      );
+      boss.step(volleyAt, target: (x: 180, y: 430));
       expect(boss.recoil, closeTo(1, 1e-8));
       boss.step(.4, target: (x: 180, y: 430));
       expect(boss.recoil, 0);
-      final time = kind == BossKind.skyWarden
-          ? 10.0
-          : kind == BossKind.stormColossus
-          ? 18.0
-          : 10.2;
-      boss.step(time - boss.age + .01, target: (x: 180, y: 430));
-      final before = boss.charge;
-      boss.step(.5, target: (x: 180, y: 430));
-      expect(boss.charge, greaterThan(before));
-    }
-  });
+
+      // The newer bosses warn before their opening volley, so use a fresh
+      // encounter instead of trying to step the recoil fixture backwards.
+      final warningAt = switch (kind) {
+        BossKind.skyWarden => 10.0,
+        BossKind.stormColossus => 18.0,
+        BossKind.prismReaver ||
+        BossKind.venomCrown ||
+        BossKind.novaPulsar => 2.6,
+        BossKind.chronoKeeper => 2.4,
+        _ => 10.2,
+      };
+      final charging = InfiniteBoss(kind: kind);
+      charging.step(warningAt + .01, target: (x: 180, y: 430));
+      final before = charging.charge;
+      expect(before, greaterThan(0));
+      charging.step(.5, target: (x: 180, y: 430));
+      expect(charging.charge, greaterThan(before));
+    });
+  }
 }

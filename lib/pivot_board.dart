@@ -17,6 +17,7 @@ class PivotBoard extends StatefulWidget {
     this.bottomInset,
     this.bottomPadding = 0,
     this.showHint = false,
+    this.twoFingerHintSides = const [0, 1],
     this.dimUntilInput = false,
     this.overlay,
     this.fitHeight = false,
@@ -36,6 +37,9 @@ class PivotBoard extends StatefulWidget {
   /// Keeps the thumb pad clear of the device's home indicator.
   final double bottomPadding;
   final bool showHint;
+
+  /// Sides demonstrated by idle arrows, finger hints and the start dimmer.
+  final List<int> twoFingerHintSides;
   final bool dimUntilInput;
   final Widget? overlay;
 
@@ -208,6 +212,7 @@ class _PivotBoardState extends State<PivotBoard> {
                     viewportNow,
                     fingers,
                     arrows: !widget.showHint,
+                    hintSides: widget.twoFingerHintSides,
                     repaint: widget.frame,
                   ),
                   child: const SizedBox.expand(),
@@ -223,7 +228,7 @@ class _PivotBoardState extends State<PivotBoard> {
             if (widget.showHint && twoFinger)
               ControlHint(
                 anchors: [
-                  for (final side in [0, 1])
+                  for (final side in widget.twoFingerHintSides)
                     TwoFingerFeedbackPainter.halfCenter(
                       viewportNow(),
                       game,
@@ -246,7 +251,8 @@ class _PivotBoardState extends State<PivotBoard> {
                               painter: _StartDimmerPainter(
                                 holes: twoFinger
                                     ? [
-                                        for (final side in [0, 1])
+                                        for (final side
+                                            in widget.twoFingerHintSides)
                                           TwoFingerFeedbackPainter.halfCenter(
                                             viewportNow(),
                                             game,

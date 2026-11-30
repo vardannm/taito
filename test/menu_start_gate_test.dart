@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/game.dart';
 import 'package:balance_arcade/one_finger_controls.dart';
 import 'package:flutter/material.dart';
@@ -26,8 +27,8 @@ void main() {
         final play = tester.getRect(find.byKey(const ValueKey('menu-play')));
         expect(shop.bottom, lessThan(play.top));
         expect(shop.height, greaterThanOrEqualTo(58));
-        expect(find.byTooltip('Achievements'), findsOneWidget);
-        expect(find.byTooltip('Daily prizes'), findsOneWidget);
+        expect(findTooltip('Achievements'), findsOneWidget);
+        expect(findTooltip('Daily prizes'), findsOneWidget);
         await tester.tapAt(contact(tester, game));
         await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
         await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
@@ -105,7 +106,7 @@ void main() {
       final game = await launch(tester, ControlMode.analog);
       await startWorld(tester);
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.tap(find.byTooltip('Pause'));
+      await tester.tap(findTooltip('Pause'));
       await tester.pump();
       for (final label in ['RESUME RUN', 'RESTART RUN', 'BACK TO MENU']) {
         final button = find.ancestor(

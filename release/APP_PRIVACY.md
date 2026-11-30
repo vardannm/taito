@@ -1,10 +1,10 @@
 # Rollrise privacy release preparation
 
-Status: policy draft and app manifest prepared locally. Public publishing, App Store Connect answers, and the final iOS archive Privacy Report are NOT completed.
+Status: current policy is published and public URLs verified. The Apple-account archive's aggregate Privacy Report was generated and visually checked on 2026-11-23; all 33 manifests are byte-identical in the final corrected archive. iOS European, US and Apple tracking-choice messages are published. All nine App Store Connect privacy categories were completed; the owner published the final certification on 2026-11-24 and the Published status was verified.
 
 ## Policy and app access
 
-`assets/privacy/policy.json` is the source for both the offline Settings > Privacy Policy screen and the public HTML page. Publisher, privacy-contact email, and public URL are deliberately empty until the owner supplies them. Do not invent these details or submit the current draft as final.
+`assets/privacy/policy.json` is the source for both the offline Settings > Privacy Policy screen and the public HTML page. The locally prepared policy uses the owner's supplied publisher/contact and the existing HTTPS policy URL. The public hosted page still needs an approved update and verification against this draft.
 
 Once supplied:
 
@@ -22,12 +22,12 @@ Apple's labels include third-party SDK practices. A local save file alone is not
 
 | Feature | Current behavior | Disclosure action |
 | --- | --- | --- |
-| Progress, records, coins, equipment, achievements and settings | SharedPreferences storage on device | No off-device collection by the game's own save feature; account for device backups separately |
+| Progress, records, coins, equipment, achievements and settings | Local SharedPreferences; on iOS, optional Sign in with Apple plus Firebase Authentication and Cloud Firestore saves | Include the Firebase account-save flow when reviewing Gameplay Content and User ID, linked to identity for App Functionality, not tracking; account for device backups separately |
 | Friend challenges | Name and result in a manually copied code; imports and friend list local | No automatic upload; reassess if online sharing/rankings are added |
-| Progress backups | Explicit clipboard copy and pasted import | No automatic upload; recipients and clipboard/device sync may retain exported copies |
+| Manual progress backups | Explicit clipboard copy and pasted import, optional fallback beneath Apple account-save controls on iOS | Manual exports are not uploaded automatically; the separate signed-in Firebase save flow is described above |
 | Optional playtest recording | In memory, max 1,000 events, explicitly copied report | No automatic upload; if collected from testers by support, review the support data flow |
 | Google Mobile Ads | UMP-gated optional rewarded revive or run-coin doubling; real Android IDs in release, sample units in QA | Include the SDK's collection even when no game account exists. Final configuration determines purposes, linkage and tracking |
-| Firebase Analytics | On by default for new installations; Options allows opt-out; saved choices are respected; live reporting not yet verified | Include SDK collection and gameplay usage in App Store privacy and Google Play Data Safety disclosures; verify final configuration, linkage, tracking, and consent |
+| Firebase Analytics | Starts disabled; saved choices or the existing regional default determine collection; sharing control is in Options > Privacy Policy; saved choices are respected; live reporting not yet verified | Include SDK collection and gameplay usage in App Store privacy and Google Play Data Safety disclosures; verify final configuration, linkage, tracking, and consent |
 
 For an ads-enabled candidate, start with **Yes, data is collected from this app**, then review these categories against the exact native SDK's manifests and Xcode's aggregate Privacy Report:
 
@@ -41,7 +41,7 @@ For an ads-enabled candidate, start with **Yes, data is collected from this app*
 | Performance Data | Ad SDK performance measurements | App Functionality, Analytics, Third-Party Advertising where applicable |
 | Other Diagnostic Data | Include if identified in the final SDK report | Match its declared uses |
 
-These are candidate answers, not submitted or verified final labels. For **each** selected category, answer purposes, **linked to the user**, and **used for tracking** using the final SDK configuration/report. No login and no IDFA permission do not by themselves establish that data is unlinked or that tracking is absent. If identifiers/data are joined across companies for ads or measurement, apply Apple's tracking definition and ATT requirements. UMP consent and required privacy options are integrated separately from the policy screen. Publishing AdMob messages and native-device verification remain pending. ATT is not implemented; iOS retains sample ads.
+These are candidate answers, not submitted or verified final labels. For **each** selected category, answer purposes, **linked to the user**, and **used for tracking** using the final SDK configuration/report. Optional login and no IDFA permission do not by themselves establish that data is unlinked or that tracking is absent. If identifiers/data are joined across companies for ads or measurement, apply Apple's tracking definition and ATT requirements. UMP consent and required privacy options are integrated separately from the policy screen. Publishing AdMob messages and native-device verification remain pending. ATT is not implemented. Device QA uses Google's test rewarded-ad unit; production archives must be checked for the real iOS unit with test mode off.
 
 Firebase Analytics is now configured. Review its automatically collected device/app data, identifiers, and logged gameplay events (`mode_selected`, `run_started`, `run_finished`, `shop_opened`, including mode/control/level/practice, score, outcome and duration). Evaluate Product Interaction and Gameplay Content, and the SDK's identifiers and other collection, against Google's guidance. Final labels and Google Play Data Safety answers must include this data flow.
 
@@ -49,7 +49,7 @@ Firebase Analytics is now configured. Review its automatically collected device/
 
 `ios/Runner/PrivacyInfo.xcprivacy` is included in the Runner Resources build phase. It declares UserDefaults reason **CA92.1**, for Rollrise's app-owned records/settings. It deliberately does not assert an app-wide `NSPrivacyTracking=false` or replace Google/Firebase collection declarations with empty arrays. A required-reason declaration is not a privacy label or consent mechanism.
 
-The cached `shared_preferences_foundation` 2.5.7 package includes its own manifest and Swift Package resource declaration. Google Mobile Ads and Firebase use native packages resolved on the Mac; their complete built manifests cannot be verified from this Windows source tree. Flutter/framework manifests and transitive SDKs must also remain in the final app.
+The cached `shared_preferences_foundation` package includes its own manifest and Swift Package resource declaration. Google Mobile Ads and Firebase use native Swift packages resolved on the Mac. Flutter/framework manifests and transitive SDKs must remain in the final app, including the newly added Firebase Authentication and Firestore dependencies. Earlier CloudKit archive reports are superseded.
 
 On the release Mac:
 
@@ -59,7 +59,12 @@ On the release Mac:
 4. Reconcile SDK data types, tracking domains, and API reasons with the intended configuration and worksheet. Fix missing/invalid SDK manifests by updating the dependency or its packaging; do not delete vendor manifests or blindly copy unrelated reason codes.
 5. Validate/upload the archive and resolve Apple's privacy validation messages. Complete the App Privacy answers in App Store Connect and verify the resulting product-page labels.
 
-The public contact, hosted policy, final SDK collection/linkage/tracking answers, consent setup, and archive verification remain release prerequisites.
+Public contact, hosted policy, consent-message configuration, archive signature,
+manifest checks and App Store Connect privacy responses are completed.
+App upload/submission is on hold while the owner checks the final phone build.
+Native consent/ATT delivery and remaining physical-device cases are unverified;
+do not mark unperformed checks passed. The owner previously waived manual QA,
+then requested one final phone build before release on 2026-11-24.
 
 ## Official references
 

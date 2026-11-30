@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,10 +86,11 @@ void main() {
     );
     expect(find.byKey(const ValueKey('mode-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('mode-3')), findsNothing);
-    await tester.tap(find.byTooltip('Modes'));
+    await tester.tap(findTooltip('Modes'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Classic levels'), findsOneWidget);
+    expect(find.text('DAILY'), findsOneWidget);
+    expect(find.text('Classic levels'), findsNothing);
     expect(find.text('Maze routes'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
