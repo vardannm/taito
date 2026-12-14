@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:balance_arcade/ball_cosmetics.dart';
@@ -29,7 +30,7 @@ void main() {
           ..music = false;
         await tester.pumpWidget(ArcadeApp(profile: p));
         await tester.pump(const Duration(milliseconds: 700));
-        await tester.tap(find.byTooltip('Daily prizes'));
+        await tester.tap(findTooltip('Daily prizes'));
         await tester.pumpAndSettle();
         if (size.width >= 600) {
           final panel = tester.getRect(
@@ -39,7 +40,7 @@ void main() {
           expect(panel.center.dy, closeTo(size.height / 2, 1));
           expect(panel.width, lessThanOrEqualTo(680));
           expect(
-            tester.getSize(find.byTooltip('Close daily prizes')).width,
+            tester.getSize(findTooltip('Close daily prizes')).width,
             greaterThanOrEqualTo(64),
           );
           final claim = find.widgetWithText(FilledButton, 'CLAIM 10 COINS');
@@ -52,7 +53,7 @@ void main() {
         } else {
           expect(find.byType(BottomSheet), findsOneWidget);
         }
-        await tester.tap(find.byTooltip('Close daily prizes'));
+        await tester.tap(findTooltip('Close daily prizes'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 700));
         expect(find.byType(DailyPrizeSheet), findsNothing);
@@ -80,7 +81,7 @@ void main() {
       );
       await tester.pumpWidget(ArcadeApp(profile: p));
       await tester.pump(const Duration(milliseconds: 700));
-      await tester.tap(find.byTooltip('Daily prizes'));
+      await tester.tap(findTooltip('Daily prizes'));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('daily-claim-ball')).hitTestable(),
@@ -90,10 +91,7 @@ void main() {
         find.byKey(const ValueKey('daily-claim-platform')).hitTestable(),
         findsOneWidget,
       );
-      expect(
-        find.byTooltip('Close daily prizes').hitTestable(),
-        findsOneWidget,
-      );
+      expect(findTooltip('Close daily prizes').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

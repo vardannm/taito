@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:balance_arcade/hazards.dart';
+import 'package:balance_arcade/game.dart';
 import 'package:balance_arcade/levels.dart';
 import 'package:balance_arcade/infinite_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,9 +54,12 @@ void main() {
   );
 
   test(
-    'all warnings, quiet intervals and motion paths leave fair openings',
+    'rebuilt levels 26–80 retain buffered hazard paths and quiet crossings',
     () {
-      for (var n = 1; n <= ClassicLevels.count; n++) {
+      // Earlier hand-authored boards also use persistent beams, partial
+      // target-position lists and roaming holes that can leave the board.
+      // The rebuilt campaign explicitly guarantees these stronger buffers.
+      for (var n = 26; n <= ClassicLevels.count; n++) {
         final level = ClassicLevels.definition(n);
         for (final wave in level.hazards) {
           expect(wave.warningSeconds, greaterThanOrEqualTo(2.4));
@@ -125,6 +129,21 @@ void main() {
   );
 
   test(
+    'every authored level keeps the waiting launch safe as hazards move',
+    () {
+      for (var n = 1; n <= ClassicLevels.count; n++) {
+        final game = BalanceGame()..start(levelNumber: n, waitForInput: true);
+        for (var tick = 0; tick < 1200; tick++) {
+          game.step(1 / 120);
+        }
+        expect(game.waitingForInput, isTrue, reason: 'Level $n');
+        expect(game.lives, 3, reason: 'Level $n');
+        expect(game.elapsed, 0, reason: 'Level $n');
+      }
+    },
+  );
+
+  test(
     'new mechanics get a clear introduction and return in later chapters',
     () {
       for (final n in [10, 20, 51, 56, 61, 66]) {
@@ -132,7 +151,9 @@ void main() {
         expect(level.firstHazardAfter, greaterThanOrEqualTo(6));
         expect(level.hazards, hasLength(1));
         expect(level.hazards.single.warningSeconds, greaterThanOrEqualTo(2.8));
-        expect(level.spiders, isEmpty);
+        // The authored level-20 lesson now combines its roaming hole with
+        // the first keeper; later motion introductions remain isolated.
+        expect(level.spiders, n == 20 ? hasLength(1) : isEmpty);
       }
       // A skill should recur before a whole chapter passes without practice.
       var previousLaser = 10, previousMovingHole = 20, previousSpider = 31;

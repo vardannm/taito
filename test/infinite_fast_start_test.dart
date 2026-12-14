@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:balance_arcade/game.dart';
@@ -211,7 +212,7 @@ void main() {
     await tester.pump();
     final game = tester.widget<PivotBoard>(find.byType(PivotBoard)).game;
     expect(game.survival.startingPace, closeTo(13 / 6, 1e-10));
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findTooltip('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('infinite-fast-start')), findsNothing);

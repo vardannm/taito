@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:balance_arcade/capture_replay_data.dart';
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/capture_main.dart';
 import 'package:balance_arcade/capture_run.dart';
 import 'package:balance_arcade/game.dart';
@@ -60,7 +63,7 @@ void main() {
       expect(captureFingerprint(game), file.checkpoints[file.ticks]);
       expect(find.text('Replay complete'), findsOneWidget);
       expect(find.text('Replay stopped'), findsNothing);
-      expect(find.byTooltip('Pause'), findsNothing);
+      expect(findTooltip('Pause'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
@@ -94,10 +97,13 @@ void main() {
 
     await tester.pumpWidget(CaptureApp(profile: profile, levelCapture: true));
     await tester.pumpAndSettle();
+    final bundled = bundledCaptureReplay.isEmpty
+        ? null
+        : CaptureFile.decode(utf8.decode(base64Decode(bundledCaptureReplay)));
     expect(
       find.text('PLAY BUNDLED REPLAY'),
-      findsNothing,
-    ); // Current bundle is Infinite.
+      bundled?.setup.level == null ? findsNothing : findsOneWidget,
+    );
     await tester.tap(find.text('CHOOSE LEVEL TO RECORD'));
     await tester.pumpAndSettle();
     expect(

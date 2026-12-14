@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'support/mode_navigation.dart';
 import 'package:balance_arcade/one_finger_controls.dart';
 import 'package:balance_arcade/control_options.dart';
@@ -56,7 +57,7 @@ void main() {
       p.levelRecords['twoFinger:$level'] = const LevelRecord(starMask: 7);
     }
     await tester.pumpWidget(ArcadeApp(profile: p));
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findTooltip('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.ensureVisible(find.byKey(const ValueKey('control-twoFinger')));
@@ -183,15 +184,7 @@ void main() {
       expect(g.ascentSpeed, inInclusiveRange(previous, previous + .28));
       previous = g.ascentSpeed;
     }
-    expect(
-      previous,
-      InfiniteTuning.startSpeed +
-          (InfiniteTuning.baseTopSpeed - InfiniteTuning.startSpeed) *
-              InfiniteDifficulty.speedGrowth +
-          InfiniteTuning.paceSpeedBonus *
-              (InfiniteTuning.maxPace - 1) *
-              InfiniteDifficulty.paceGrowth,
-    );
+    expect(previous, InfiniteTuning.maxAscentSpeed);
     final a = BalanceGame(seed: 17)..start(gameMode: GameMode.infinite);
     final b = BalanceGame(seed: 17)..start(gameMode: GameMode.infinite);
     expect(a.board.map((h) => h.x), b.board.map((h) => h.x));

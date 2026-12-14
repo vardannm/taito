@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'dart:convert';
 import 'package:balance_arcade/board_painter.dart';
 import 'package:balance_arcade/game.dart';
@@ -163,7 +164,7 @@ void main() {
         ..haptics = false;
       await tester.pumpWidget(ArcadeApp(profile: p));
       await tester.pump();
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       final halo = find.byKey(const ValueKey('control-haloJoystick'));
@@ -200,7 +201,7 @@ void main() {
       await finger.up();
       await tester.pump();
       expect(haloPainter(tester).anchor, isNull);
-      await tester.tap(find.byTooltip('Pause'));
+      await tester.tap(findTooltip('Pause'));
       await tester.pump();
       // Use the same Options route and reset the style without changing records.
       final dynamic state = tester.state(find.byType(GameScreen));

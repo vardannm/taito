@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,7 +113,7 @@ void main() {
     await tester.pump();
     expect(profile.selectedBall, BallCosmetic.circuit);
     expect(profile.wallet, 200 - BallCosmetic.circuit.cost);
-    await tester.tap(find.byTooltip('Done shopping'));
+    await tester.tap(findTooltip('Done shopping'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     final game = tester.widget<PivotBoard>(find.byType(PivotBoard)).game;

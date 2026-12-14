@@ -39,6 +39,10 @@ class PlayerProfile {
   /// Receives economy and progress events for analytics; null in tests.
   void Function(String name, Map<String, Object> parameters)? onAnalyticsEvent;
 
+  /// Called after a local persistence attempt; account sync checks [available] before
+  /// uploading. The game and Android saves do not depend on cloud availability.
+  void Function()? onProgressSaved;
+
   void _earned(int coins, String source) {
     if (coins <= 0) return;
     onAnalyticsEvent?.call('earn_virtual_currency', {
@@ -445,6 +449,7 @@ class PlayerProfile {
     _economyWrites = _economyWrites.then((_) async {
       try {
         await storage.setString(_economyKey, data);
+        onProgressSaved?.call();
       } catch (_) {
         available = false;
       }
@@ -678,6 +683,7 @@ class PlayerProfile {
     _tutorialWrites = _tutorialWrites.then((_) async {
       try {
         await storage.setString('gilt.tutorial.v2', snapshot);
+        onProgressSaved?.call();
       } catch (_) {
         available = false;
       }
@@ -949,6 +955,7 @@ class PlayerProfile {
           'cabinet': cabinet.name,
         }),
       );
+      onProgressSaved?.call();
     } catch (_) {
       available = false;
     }

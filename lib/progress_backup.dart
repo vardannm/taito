@@ -41,6 +41,8 @@ class ProgressBackup {
     'maze': 1, // Reserved for version 1 readers.
     'sound': p.sound,
     'music': p.music,
+    'soundVolume': p.soundVolume,
+    'musicVolume': p.musicVolume,
     'haptics': p.haptics,
     'pacing': p.infinitePacing,
     'bestBosses': p.infiniteBestBosses,
@@ -121,6 +123,14 @@ class ProgressBackup {
       ..tutorialSeen = flag('tutorial');
     // Older backups predate the music switch; music followed sound then.
     p.music = d['music'] != null ? flag('music') : p.sound;
+    double volume(String key) {
+      final value = d[key] ?? 1.0;
+      if (value is! num || !value.isFinite || value < 0 || value > 1) invalid();
+      return value.toDouble();
+    }
+
+    p.soundVolume = volume('soundVolume');
+    p.musicVolume = volume('musicVolume');
     p.haloJoystick = d['haloJoystick'] != null ? flag('haloJoystick') : false;
     // Older backups predate hidden pacing; their best score seeds it.
     if (d['pacing'] != null) p.restoreInfinitePacing(d['pacing']);
@@ -251,6 +261,8 @@ class ProgressBackup {
       ..classicLevel = source.classicLevel
       ..sound = source.sound
       ..music = source.music
+      ..soundVolume = source.soundVolume
+      ..musicVolume = source.musicVolume
       ..restoreInfinitePacing(source.infinitePacing)
       ..haptics = source.haptics
       ..tutorialSeen = source.tutorialSeen

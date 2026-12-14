@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/ball_cosmetics.dart';
 import 'package:balance_arcade/main.dart';
 import 'package:balance_arcade/platforms.dart';
@@ -121,7 +122,7 @@ void main() {
     await tester.tap(buy);
     await tester.pump();
     expect(p.wallet, 0);
-    await tester.tap(find.byTooltip('Done shopping'));
+    await tester.tap(findTooltip('Done shopping'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey('shop-upgrade-hint')), findsNothing);

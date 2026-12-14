@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/game.dart';
 import 'package:balance_arcade/shop_design.dart';
 import 'package:balance_arcade/ball_cosmetics.dart';
@@ -45,7 +46,7 @@ void main() {
     expect(find.text('MAKE IT YOURS'), findsNothing);
     expect(game.runSerial, serial);
     expect(game.waitingForInput, isTrue);
-    await tester.tap(find.byTooltip('Done shopping'));
+    await tester.tap(findTooltip('Done shopping'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 180));
     expect(tester.getSize(surface).width, lessThan(320));
@@ -128,7 +129,7 @@ void main() {
         find.byKey(const ValueKey('upgrade-hearts')).hitTestable(),
         findsOneWidget,
       );
-      await tester.tap(find.byTooltip('Done shopping'));
+      await tester.tap(findTooltip('Done shopping'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const ValueKey('shop-swipe-area')), findsNothing);

@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'support/mode_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +32,7 @@ void main() {
         'Infinite',
       );
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Modes'));
+      await tester.tap(findTooltip('Modes'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('HOW TO PLAY'), findsNothing);
@@ -55,7 +56,7 @@ void main() {
       Navigator.of(tester.element(find.byType(LevelPicker))).pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const ValueKey('replay-tutorial')), findsOneWidget);
@@ -166,8 +167,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     final rect = tester.getRect(find.byType(PivotBoard));
-    expect(rect.left, greaterThanOrEqualTo(12 - .001));
-    expect(rect.right, lessThanOrEqualTo(378 + .001));
+    // Scenery fills the window; the HUD and thumb pad respect the cutouts.
+    expect(rect.left, closeTo(0, .001));
+    expect(rect.right, closeTo(390, .001));
     expect(rect.bottom, closeTo(844, .001));
     // The pad grows down into the 34-point inset, 8 points above the edge.
     expect(

@@ -12,7 +12,44 @@
           "package_name": "com.giltarcade.balance_arcade"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "619290167363-2ogbl7euv7f439oh91j97ve923ukkluf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.giltarcade.balance_arcade",
+            "certificate_hash": "0f75af4cdde58b672bdf632ccd073237ae8acfdd"
+          }
+        },
+        {
+          "client_id": "619290167363-bmc1so0u7qvtqrsbekhi6eo45pch64s8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.giltarcade.balance_arcade",
+            "certificate_hash": "5f78b6d7a67319ee099fcb5c1aa7609b3dc6e69b"
+          }
+        },
+        {
+          "client_id": "619290167363-r9plc080esbq82vbv7gvlqbshbcatohk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.giltarcade.balance_arcade",
+            "certificate_hash": "74354967575375bbd08543331df108a267bf904a"
+          }
+        },
+        {
+          "client_id": "619290167363-t212unhq9bitf8bj7ni68j4ekd23kkd6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.giltarcade.balance_arcade",
+            "certificate_hash": "f4729e297059a50c21a46009795d1f8d910ebfac"
+          }
+        },
+        {
+          "client_id": "619290167363-7765qq3r53vole4124b1fq1b68jsabcu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAb0VpneOHpgGEd9TOQkZdg2vVwQ0lsv0U"
@@ -20,7 +57,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "619290167363-7765qq3r53vole4124b1fq1b68jsabcu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "619290167363-jee1qs411eaf9v78korseiohiukrtjrr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.giltarcade.balanceArcade"
+              }
+            }
+          ]
         }
       }
     }

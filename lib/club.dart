@@ -1,4 +1,6 @@
 import 'ui_audio.dart';
+import 'cloud_progress.dart';
+import 'account_progress_panel.dart';
 import 'menu_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,10 +20,12 @@ class ClubScreen extends StatefulWidget {
     required this.profile,
     required this.onPlay,
     this.recorder,
+    this.cloudProgress,
   });
   final PlayerProfile profile;
   final void Function(GameMode, int, DateTime?) onPlay;
   final PlaytestRecorder? recorder;
+  final CloudProgress? cloudProgress;
   @override
   State<ClubScreen> createState() => _ClubScreenState();
 }
@@ -34,6 +38,17 @@ class _ClubScreenState extends State<ClubScreen> {
   void initState() {
     super.initState();
     loadFriends();
+    widget.cloudProgress?.addListener(cloudChanged);
+  }
+
+  void cloudChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    widget.cloudProgress?.removeListener(cloudChanged);
+    super.dispose();
   }
 
   Future<void> loadFriends() async {
@@ -222,6 +237,28 @@ class _ClubScreenState extends State<ClubScreen> {
     widget.onPlay(mode, level, date);
   }
 
+  Widget backupButtons() => Wrap(
+    spacing: 8,
+    children: [
+      TextButton(
+        onPressed: uiAction(
+          context,
+          busy
+              ? null
+              : () => copy(
+                  ProgressBackup.encode(profile),
+                  'Progress copied. Save the full text outside the game.',
+                ),
+        ),
+        child: const Text('COPY BACKUP'),
+      ),
+      TextButton(
+        onPressed: uiAction(context, busy ? null : restore),
+        child: const Text('RESTORE BACKUP'),
+      ),
+    ],
+  );
+
   Widget section(String title, List<Widget> children) => Card(
     margin: const EdgeInsets.only(bottom: 16),
     child: Padding(
@@ -349,33 +386,23 @@ class _ClubScreenState extends State<ClubScreen> {
                       ),
                     ),
                 ]),
-                section('Progress backup', [
-                  const Text(
-                    'Copy your progress and save it somewhere you trust. Paste it on another device to restore. This is a manual backup; it does not sync automatically.',
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      TextButton(
-                        onPressed: uiAction(
-                          context,
-                          busy
-                              ? null
-                              : () => copy(
-                                  ProgressBackup.encode(profile),
-                                  'Progress copied. Save the full text outside the game.',
-                                ),
-                        ),
-                        child: const Text('COPY BACKUP'),
+                section(
+                  widget.cloudProgress == null ? 'Progress backup' : 'Progress',
+                  [
+                    if (widget.cloudProgress == null)
+                      const Text(
+                        'Copy your progress and save it somewhere you trust. Paste it on another device to restore. This is a manual backup; it does not sync automatically.',
                       ),
-                      TextButton(
-                        onPressed: uiAction(context, busy ? null : restore),
-                        child: const Text('RESTORE BACKUP'),
-                      ),
-                    ],
-                  ),
-                  if (busy) const LinearProgressIndicator(),
-                ]),
+                    if (widget.cloudProgress case final cloud?)
+                      AccountProgressPanel(
+                        sync: cloud,
+                        manualBackup: backupButtons(),
+                      )
+                    else
+                      backupButtons(),
+                    if (busy) const LinearProgressIndicator(),
+                  ],
+                ),
                 if (recorder != null)
                   section('Playtest session', [
                     const Text(

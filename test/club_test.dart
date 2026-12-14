@@ -47,6 +47,8 @@ void main() {
         ..classicLevel = 9
         ..controlMode = ControlMode.analog
         ..sound = false
+        ..soundVolume = .35
+        ..musicVolume = .7
         ..tutorialSeen = true
         ..mergeHighest = 4096
         ..infiniteBest = 300;
@@ -63,6 +65,8 @@ void main() {
         testEconomy: false,
       );
       expect(restored.wallet, 80);
+      expect(restored.soundVolume, .35);
+      expect(restored.musicVolume, .7);
       // Premium gear is bought with coins, so it restores like other gear.
       expect(restored.ownedBalls, contains(BallCosmetic.values.last));
       expect(restored.selectedBall, BallCosmetic.values.last);
@@ -74,12 +78,42 @@ void main() {
       await fresh.load();
       expect(fresh.classicLevel, 9);
       expect(fresh.sound, false);
+      expect(fresh.soundVolume, .35);
+      expect(fresh.musicVolume, .7);
       expect(fresh.controlMode, ControlMode.oneFinger);
       expect(fresh.levelRecord(9, ControlMode.analog).bestTime, 80);
       expect(fresh.tutorialSeen, true);
       expect(fresh.wallet, 80);
     },
   );
+  test('older backups restore full volume when volume fields are absent', () {
+    final data =
+        jsonDecode(ProgressBackup.encode(PlayerProfile()))
+            as Map<String, dynamic>;
+    data.remove('soundVolume');
+    data.remove('musicVolume');
+    final restored = ProgressBackup.decode(
+      jsonEncode(data),
+      testEconomy: false,
+    );
+    expect(restored.soundVolume, 1);
+    expect(restored.musicVolume, 1);
+  });
+  test('backups reject invalid audio volumes', () {
+    for (final key in ['soundVolume', 'musicVolume']) {
+      for (final value in [-.1, 1.1, 'loud', true]) {
+        final data =
+            jsonDecode(ProgressBackup.encode(PlayerProfile()))
+                as Map<String, dynamic>;
+        data[key] = value;
+        expect(
+          () => ProgressBackup.decode(jsonEncode(data), testEconomy: false),
+          throwsFormatException,
+          reason: '$key: $value',
+        );
+      }
+    }
+  });
   test(
     'invalid and mismatched backups are rejected before changing progress',
     () {

@@ -545,7 +545,8 @@ void main() {
     run.step(.01, 180, 500, 180, 500);
     expect(run.gatesPassed, 1);
     expect(run.nextGateScore, 90000 + 16384);
-    for (var i = 0; i < 50; i++) {
+    final cooldownSteps = (MergeDifficulty.gateCooldownSeconds * 10).ceil();
+    for (var i = 0; i < cooldownSteps; i++) {
       run.orbs.clear();
       run.step(.1, 180, 500, 180, 500);
     }

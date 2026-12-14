@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:balance_arcade/game.dart';
@@ -30,7 +31,7 @@ void main() {
       expect(game.controlMode, ControlMode.oneFinger);
       expect(find.byKey(const ValueKey('tilt-lift-tilt')), findsNothing);
       expect(profile.controlMode, ControlMode.oneFinger);
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.ensureVisible(

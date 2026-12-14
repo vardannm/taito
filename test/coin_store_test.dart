@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:balance_arcade/ball_cosmetics.dart';
@@ -51,7 +52,7 @@ void main() {
   ) async {
     expect(coinStoreVisible, isFalse);
     final p = await openShop(tester, wallet: 50);
-    expect(find.byTooltip('Get coins'), findsNothing);
+    expect(findTooltip('Get coins'), findsNothing);
     await revealShopBall(tester, BallCosmetic.coral);
     expect(find.text('Need 10 more coins'), findsOneWidget);
     expect(find.textContaining('Get coins'), findsNothing);

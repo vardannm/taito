@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'dart:convert';
 
 import 'package:balance_arcade/control_options.dart';
@@ -57,7 +58,7 @@ void main() {
     'Options offers two original controls and Halo without sensitivity controls',
     (tester) async {
       await launch(tester, ControlMode.oneFinger);
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       final options = find.byType(BottomSheet);
@@ -84,7 +85,13 @@ void main() {
         find.byKey(const ValueKey('two-finger-sensitivity')),
         findsNothing,
       );
-      expect(find.byType(Slider), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ControlOptions),
+          matching: find.byType(Slider),
+        ),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
@@ -94,7 +101,7 @@ void main() {
     (tester) async {
       await launch(tester, ControlMode.oneFinger);
       Future<void> open() async {
-        await tester.tap(find.byTooltip('Settings'));
+        await tester.tap(findTooltip('Settings'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
       }
@@ -108,16 +115,16 @@ void main() {
       await tester.drag(sheet, const Offset(-180, 0));
       await tester.pump(const Duration(milliseconds: 400));
       expect(sheet, findsOneWidget);
-      await tester.drag(find.byType(ControlOptions), const Offset(0, -240));
+      await tester.drag(sheet, const Offset(0, -240));
       await tester.pump(const Duration(milliseconds: 400));
       expect(sheet, findsOneWidget);
-      expect(find.byTooltip('Close settings').hitTestable(), findsOneWidget);
+      expect(findTooltip('Close settings').hitTestable(), findsOneWidget);
       await tester.drag(sheet, const Offset(180, 0));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(sheet, findsNothing);
       await open();
-      await tester.tap(find.byTooltip('Close settings'));
+      await tester.tap(findTooltip('Close settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(sheet, findsNothing);

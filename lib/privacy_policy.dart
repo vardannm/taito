@@ -5,16 +5,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'menu_design.dart';
+import 'app_analytics.dart';
 
 /// The same bundled text is used to generate the public policy page.
 class PrivacyPolicyPage extends StatefulWidget {
-  const PrivacyPolicyPage({super.key});
+  const PrivacyPolicyPage({super.key, this.analytics});
+
+  final AppAnalytics? analytics;
 
   @override
   State<PrivacyPolicyPage> createState() => _PrivacyPolicyPageState();
 }
 
 class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
+  bool changingAnalytics = false;
+
+  Future<void> changeAnalytics(bool enabled) async {
+    setState(() => changingAnalytics = true);
+    final saved = await widget.analytics!.setCollectionEnabled(enabled);
+    if (!mounted) return;
+    setState(() => changingAnalytics = false);
+    if (!saved) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not update analytics. Please try again.'),
+        ),
+      );
+    }
+  }
+
   late final Future<Map<String, dynamic>> policy = rootBundle
       .loadString('assets/privacy/policy.json')
       .then((text) => jsonDecode(text) as Map<String, dynamic>);
@@ -40,6 +59,21 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
+                  if (widget.analytics case final analytics?) ...[
+                    SwitchListTile.adaptive(
+                      key: const ValueKey('analytics-opt-in'),
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Share gameplay analytics'),
+                      subtitle: const Text(
+                        'Share gameplay usage with Google Firebase to help improve Rollrise.',
+                      ),
+                      value: analytics.collectionEnabled,
+                      onChanged: changingAnalytics
+                          ? null
+                          : uiChange(context, changeAnalytics),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   if (snapshot.hasError)
                     const Text(
                       'The privacy policy could not be loaded. Please reopen this page.',

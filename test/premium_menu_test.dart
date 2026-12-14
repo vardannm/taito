@@ -1,3 +1,4 @@
+import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/game.dart';
 import 'package:balance_arcade/main.dart';
 import 'package:balance_arcade/premium_menu.dart';
@@ -70,7 +71,7 @@ void main() {
         expect(tester.state(find.byType(PivotBoard)), same(board));
         await tester.pump(const Duration(milliseconds: 600));
         expect(find.byKey(const ValueKey('board-shop')), findsNothing);
-        expect(find.byTooltip('Pause'), findsOneWidget);
+        expect(findTooltip('Pause'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });
@@ -111,7 +112,7 @@ void main() {
     await startWorld(tester);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(findTooltip('Pause'));
     await tester.pump();
     await tester.tap(find.text('BACK TO MENU'));
     await tester.pump();
@@ -139,13 +140,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(clock().value, isNot(moving));
       expect(game.elapsed, 0);
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
       final behindSheet = clock().value;
       await tester.pump(const Duration(seconds: 2));
       expect(clock().value, behindSheet);
-      Navigator.of(tester.element(find.byTooltip('Close settings'))).pop();
+      Navigator.of(tester.element(findTooltip('Close settings'))).pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);

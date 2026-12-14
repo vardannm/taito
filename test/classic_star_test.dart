@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:balance_arcade/game.dart';
+import 'package:balance_arcade/infinite_progress.dart' show circleContact;
+import 'package:balance_arcade/classic_levels.dart' show ClassicLevelDefinition;
 import 'package:balance_arcade/levels.dart';
 import 'package:balance_arcade/main.dart';
 import 'package:balance_arcade/profile.dart';
@@ -13,6 +15,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'support/mode_navigation.dart';
+import '../tool/classic_level_routes.dart';
 
 void collectStar(BalanceGame game) {
   game.board.clear();
@@ -60,14 +63,51 @@ void main() {
             reason: 'Level $level',
           );
         }
-        expect(
-          ClassicLevels.hasSafeRoutes([
-            ...game.board,
-            Hole(star.x, star.y, target: 11),
-          ], game.spiders),
-          isTrue,
-          reason: 'Reachable star on level $level',
+        // Check the star itself, rather than requiring the coarse legacy
+        // territory-placement grid to also reach every numbered target.
+        // Sized holes use their actual capture radius, with a 7.5-unit buffer.
+        final route = routeToTarget(
+          ClassicLevelDefinition(
+            name: 'Star on level $level',
+            holes: game.board,
+            spiders: ClassicLevels.definition(level).spiders,
+          ),
+          Hole(star.x, star.y, target: 11),
+          clearanceForHole: (hole) => 8.5 * hole.size + 7.5,
         );
+        expect(route, isNotNull, reason: 'Reachable star on level $level');
+        for (var i = 1; i < route!.length; i++) {
+          for (final hole in game.board) {
+            expect(
+              circleContact(
+                route[i - 1].$1,
+                route[i - 1].$2,
+                route[i].$1,
+                route[i].$2,
+                hole.x,
+                hole.y,
+                8.5 * hole.size,
+              ),
+              isNull,
+              reason: 'Level $level: star route crosses a hole',
+            );
+          }
+          for (final spider in game.spiders) {
+            expect(
+              circleContact(
+                route[i - 1].$1,
+                route[i - 1].$2,
+                route[i].$1,
+                route[i].$2,
+                spider.homeX,
+                spider.homeY,
+                spider.zoneRadius + 7,
+              ),
+              isNull,
+              reason: 'Level $level: star route enters a spider territory',
+            );
+          }
+        }
       }
     },
   );
