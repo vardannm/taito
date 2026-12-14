@@ -3,7 +3,7 @@
     <application
         android:label="Rollrise"
         android:name="${applicationName}"
-        android:icon="@drawable/gilt_icon">
+        android:icon="@mipmap/ic_launcher">
         <!-- Release app; debug/profile builds retain sample rewarded ad units. -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-8791729869708798~4165679478" />

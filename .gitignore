@@ -23,3 +23,7 @@ backend/firestore-debug.log
 !/release/google-play/icon-variants/1-refined-original-1024.png
 /release/google-play/*.zip
 /release/google-play/*.zip.sha256
+
+!/release/google-play/icon-variants/santa-1024.png
+!/release/google-play/icon-variants/santa-512.png
+/generated_images/
