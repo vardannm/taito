@@ -490,7 +490,7 @@ void main() {
       for (final (step, button) in [
         (TutorialStep.shop, find.byKey(const ValueKey('board-shop'))),
         (TutorialStep.levels, find.byKey(const ValueKey('choose-level'))),
-        (TutorialStep.dailyChallenge, menuButton('Modes')),
+        (TutorialStep.dailyChallenge, find.byKey(const ValueKey('mode-daily'))),
       ]) {
         await launch(tester, profileAt(step), size: size);
         await frames(tester);
@@ -567,7 +567,7 @@ void main() {
       expect(p.classicLevel, 2);
       expect(find.text('TUTORIAL · 11 OF 11'), findsOneWidget);
       expect(find.textContaining('Daily Challenge:'), findsOneWidget);
-      await tester.tap(menuButton('Modes'));
+      await tester.tap(find.byKey(const ValueKey('mode-daily')));
       await frames(tester);
       expect(p.tutorial.step, TutorialStep.completed);
       expect(tester.takeException(), isNull);
@@ -608,7 +608,7 @@ void main() {
         await frames(tester, 35);
         expect(find.text('TUTORIAL · 11 OF 11'), findsOneWidget);
         expect(find.text('Daily Challenge'), findsOneWidget);
-        await tester.tap(menuButton('Modes'));
+        await tester.tap(find.byKey(const ValueKey('mode-daily')));
         await frames(tester);
         expect(p.tutorial.step, TutorialStep.completed);
         expect(tester.takeException(), isNull);
@@ -637,7 +637,7 @@ void main() {
     await frames(tester, 35);
     expect(find.text('Classic levels'), findsNothing);
     expect(find.text('Daily Challenge'), findsOneWidget);
-    await tester.tap(menuButton('Modes'));
+    await tester.tap(find.byKey(const ValueKey('mode-daily')));
     await frames(tester);
     expect(p.tutorialSeen, isTrue);
     expect(tester.takeException(), isNull);

@@ -10,12 +10,43 @@ const classicLevel56 = ClassicLevelDefinition(
     Hole(200, 440, target: 4),
     Hole(290, 220, target: 5),
     Hole(80, 170, target: 6),
-    Hole(230, 300, target: 7, motion: HoleMotion(path: HazardMotion.oval, radiusX: 24, radiusY: 12, period: 6, phase: 0)),
+    Hole(
+      230,
+      300,
+      target: 7,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 24,
+        radiusY: 12,
+        period: 6,
+        phase: 0,
+      ),
+    ),
     Hole(60, 60, target: 8),
     Hole(200, 90, target: 9),
     Hole(300, 60, target: 10),
-    Hole(180, 380, motion: HoleMotion(path: HazardMotion.oval, radiusX: 50, radiusY: 14, period: 6, phase: 0)),
-    Hole(170, 140, motion: HoleMotion(path: HazardMotion.oval, radiusX: 46, radiusY: 16, period: 5.6, phase: 3.142)),
+    Hole(
+      180,
+      380,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 50,
+        radiusY: 14,
+        period: 6,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      170,
+      140,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 46,
+        radiusY: 16,
+        period: 5.6,
+        phase: 3.142,
+      ),
+    ),
     Hole(104, 40),
     Hole(160, 40),
     Hole(216, 40),
@@ -47,10 +78,10 @@ const classicLevel56 = ClassicLevelDefinition(
     Hole(244, 436),
     Hole(300, 436),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Elliptic drift",
-  finaleRule: "Ovals stretch the orbit: fast across the middle, slow at the ends. Cross at the ends.",
+  finaleRule:
+      "Ovals stretch the orbit: fast across the middle, slow at the ends. Cross at the ends.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

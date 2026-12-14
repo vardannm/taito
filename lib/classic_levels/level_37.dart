@@ -87,9 +87,9 @@ const classicLevel37 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Dust and silk",
-  finaleRule: "Small holes are easy to miss and easy to fall into. Make small, steady corrections.",
-  hazards: [
-  ],
+  finaleRule:
+      "Small holes are easy to miss and easy to fall into. Make small, steady corrections.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

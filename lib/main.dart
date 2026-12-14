@@ -10,6 +10,7 @@ import 'level_music.dart';
 export 'pivot_board.dart';
 import 'pivot_board.dart';
 import 'club.dart';
+import 'coin_store.dart' show WalletButton;
 import 'control_options.dart';
 import 'settings_sheet.dart';
 import 'run_coin_summary.dart';
@@ -52,6 +53,7 @@ import 'analog_controls.dart';
 import 'tilt_lift_controls.dart';
 import 'merge_widgets.dart';
 import 'merge.dart';
+import 'menu_mode_backdrops.dart';
 import 'mode_carousel.dart';
 import 'mode_world_preview.dart';
 import 'heart_loss_effect.dart';
@@ -236,6 +238,19 @@ class _GameScreenState extends State<GameScreen>
         TutorialStep.classicPlay,
       ].contains(tutorialStep);
 
+  /// The world the menu opens on: the tutorial's lesson world, otherwise the
+  /// mode last played, which the Continue card offers.
+  int get menuWorld {
+    if (tutorialOnLevels) return 1;
+    if (tutorialActive) return 0;
+    return math.max(0, arcadeModes.indexOf(profile.lastPlayedMode));
+  }
+
+  /// Only the menu's own worlds become the Continue card; Daily stays a tile.
+  void rememberPlayedMode(GameMode mode) {
+    if (arcadeModes.contains(mode)) profile.lastPlayedMode = mode;
+  }
+
   TutorialStep? loggedTutorialStep;
 
   void tutorialChanged() {
@@ -280,6 +295,9 @@ class _GameScreenState extends State<GameScreen>
   bool readyRetry = false;
 
   final carouselKey = GlobalKey<ModeCarouselState>();
+
+  /// Actors and text for the per-mode menu backgrounds, kept across frames.
+  final menuScene = MenuBackdropScene();
   final boardKey = GlobalKey();
   final analogKey = GlobalKey();
   late final AnimationController entrance;
@@ -303,7 +321,6 @@ class _GameScreenState extends State<GameScreen>
       ) ??
       BoardViewport.forGame(size, game, fillWidth: expansion);
   int selectedMode = 0;
-  bool carouselMoving = false;
   PlayerProfile get profile => widget.profile;
 
   Future<void> refreshDailyPrizeDate() async {
@@ -337,15 +354,12 @@ class _GameScreenState extends State<GameScreen>
     if (tutorialActive &&
         (tutorialStep.inInfinite || tutorialStep == TutorialStep.classicPlay))
       entrance.value = 1;
-    if (tutorialOnLevels) {
-      prepareWorld(1);
-    } else {
-      prepareInfinite();
-    }
+    prepareWorld(menuWorld);
     game.onInputStarted = () {
       tutorialRun?.configure();
       analytics.startRun(game);
       if (game.mode == GameMode.classic) profile.classicLevel = game.level;
+      rememberPlayedMode(game.mode);
       unawaited(profile.save());
       playtest.record("run_started", {
         "mode": game.mode.name,
@@ -375,7 +389,7 @@ class _GameScreenState extends State<GameScreen>
                       tutorialStep == TutorialStep.classicPlay)
               ? 1
               : 0;
-          prepareWorld(tutorialOnLevels ? 1 : 0);
+          prepareWorld(menuWorld);
         });
         syncMusic();
       };
@@ -671,7 +685,6 @@ class _GameScreenState extends State<GameScreen>
   bool onKey(KeyEvent event) {
     if ((!tutorialBoard && !playArmed && game.waitingForInput) ||
         returning ||
-        carouselMoving ||
         ModalRoute.of(context)?.isCurrent != true)
       return false;
     final key = event.logicalKey;
@@ -714,6 +727,7 @@ class _GameScreenState extends State<GameScreen>
     if (adBusy) return;
     // Practice remains an internal lesson simulation, never a player mode.
     if (mode == GameMode.practice) return;
+    rememberPlayedMode(mode);
     if (game.finished) recordFinalResult();
     reviveDeclined = false;
     reviveError = null;
@@ -732,7 +746,6 @@ class _GameScreenState extends State<GameScreen>
     if (index >= 0) {
       carouselKey.currentState?.jumpTo(index);
       selectedMode = index;
-      carouselMoving = false;
     }
     playtest.record("run_started", {
       "mode": mode.name,
@@ -1210,7 +1223,6 @@ class _GameScreenState extends State<GameScreen>
     accumulator = 0;
     heartEffects.clear();
     carouselKey.currentState?.jumpTo(index);
-    carouselMoving = false;
     selectedMode = index;
     readyRetry = retry;
     playArmed = false;
@@ -1328,6 +1340,7 @@ class _GameScreenState extends State<GameScreen>
     frame.dispose();
     hud.dispose();
     backdrop.dispose();
+    menuScene.dispose();
     feedback.dispose();
     widget.cloudProgress?.dispose();
     super.dispose();
@@ -1429,7 +1442,7 @@ class _GameScreenState extends State<GameScreen>
               ? (
                   'Daily Challenge',
                   Icons.today_rounded,
-                  'Daily Challenge: a new board each day. Earn stars and beat your best. Find it in Modes. Tap Modes to finish.',
+                  'Daily Challenge: a new board each day. Earn stars and beat your best. Tap Daily to finish.',
                 )
               : (
                   'Back to the tutorial',
@@ -1709,57 +1722,6 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
-  Future<void> showModes() => openPage(
-    '/arcade',
-    pageOrigin(tutorialDailyKey, const Offset(40, 40)),
-    (sheetContext) {
-      Widget choice(
-        String title,
-        String subtitle,
-        IconData icon,
-        VoidCallback action,
-      ) => MenuAction(
-        title: title,
-        subtitle: subtitle,
-        icon: icon,
-        onTap: () {
-          Navigator.pop(sheetContext);
-          action();
-        },
-      );
-      return MenuSurface(
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const MenuHeading(
-                  'Your arcade',
-                  eyebrow: 'EXPLORE ROLLRISE',
-                  subtitle: 'A new challenge. Your next personal best.',
-                ),
-                choice(
-                  'DAILY',
-                  'A fresh board, every day',
-                  Icons.today_outlined,
-                  showDaily,
-                ),
-                choice(
-                  'Goals, friends & backup',
-                  'Your progress, connected',
-                  Icons.emoji_events_outlined,
-                  showClub,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
   String get hudScore => game.mode == GameMode.classic
       ? '${game.completed}/10'
       : formatCompactScore(game.score);
@@ -2007,10 +1969,7 @@ class _GameScreenState extends State<GameScreen>
                 children: [
                   FilledButton.icon(
                     key: const ValueKey('choose-level'),
-                    onPressed: uiAction(
-                      context,
-                      carouselMoving ? null : selectLevel,
-                    ),
+                    onPressed: uiAction(context, selectLevel),
                     icon: const Icon(Icons.grid_view_rounded, size: 18),
                     label: const Text('Choose Level'),
                   ),
@@ -2263,42 +2222,6 @@ class _GameScreenState extends State<GameScreen>
 
   bool playArmed = false;
 
-  bool acceptsWorldSwipe(Offset global) {
-    if (tutorialActive ||
-        !game.waitingForInput ||
-        returning ||
-        !entrance.isDismissed ||
-        carouselMoving ||
-        ModalRoute.of(context)?.isCurrent != true)
-      return false;
-    if (!tutorialActive && !playArmed) return true;
-    final analog = analogKey.currentContext?.findRenderObject() as RenderBox?;
-    if (game.bottomControls && analog != null) {
-      final point = analog.globalToLocal(global);
-      if ((Offset.zero & analog.size).contains(point) &&
-          (game.tiltLift ||
-              point.dx <= 106 ||
-              point.dx >= analog.size.width - 106))
-        return false;
-    }
-    final board = boardKey.currentContext?.findRenderObject() as RenderBox?;
-    if (board == null) return true;
-    final point = board.globalToLocal(global);
-    if (!(Offset.zero & board.size).contains(point)) return true;
-    if (game.boardTilt) return false;
-    if (game.oneFinger && game.haloJoystick) return false;
-    if (game.oneFinger)
-      return point.dy < board.size.height - OneFingerControls.heightFor(game);
-    if (game.bottomControls) return true;
-    // The same layout the board paints with: once armed, a touch on either
-    // half controls the platform rather than swiping worlds.
-    final viewport = boardViewport(board.size);
-    for (final side in [0, 1]) {
-      if (viewport.controlsSide(point, side)) return false;
-    }
-    return true;
-  }
-
   final Map<int, BalanceGame> _themedPreviews = {};
 
   /// Frozen boards reflect the equipped ball, without advancing any simulation.
@@ -2337,9 +2260,7 @@ class _GameScreenState extends State<GameScreen>
             .clamp(0.0, 1.0);
     final board = active
         ? IgnorePointer(
-            ignoring:
-                carouselMoving ||
-                (!tutorialBoard && !playArmed && game.waitingForInput),
+            ignoring: !tutorialBoard && !playArmed && game.waitingForInput,
             child: PivotBoard(
               key: boardKey,
               game: game,
@@ -2371,7 +2292,6 @@ class _GameScreenState extends State<GameScreen>
                       tutorialStep.teachesControls &&
                       game.controlMode == ControlMode.twoFinger) &&
                   game.waitingForInput &&
-                  !carouselMoving &&
                   !returning &&
                   (playArmed || entrance.isDismissed),
             ),
@@ -2508,9 +2428,7 @@ class _GameScreenState extends State<GameScreen>
     key: analogKey,
     height: controlHeight,
     child: IgnorePointer(
-      ignoring:
-          carouselMoving ||
-          (!tutorialBoard && !playArmed && game.waitingForInput),
+      ignoring: !tutorialBoard && !playArmed && game.waitingForInput,
       child: Opacity(
         opacity: 1 - chromeOpacity,
         child: LayoutBuilder(
@@ -2525,9 +2443,7 @@ class _GameScreenState extends State<GameScreen>
                       : AnalogControls(game: game, frame: frame),
                 ),
               ),
-              if ((tutorialBoard || playArmed) &&
-                  game.waitingForInput &&
-                  !carouselMoving)
+              if ((tutorialBoard || playArmed) && game.waitingForInput)
                 ControlHint(
                   sideways: game.tiltLift,
                   anchors: [
@@ -2547,8 +2463,7 @@ class _GameScreenState extends State<GameScreen>
   );
 
   void playSelectedWorld() {
-    if (carouselMoving ||
-        returning ||
+    if (returning ||
         !game.waitingForInput ||
         ModalRoute.of(context)?.isCurrent != true)
       return;
@@ -2578,114 +2493,249 @@ class _GameScreenState extends State<GameScreen>
           MediaQuery.paddingOf(context).vertical <
       560;
 
-  /// Modes holds Daily Challenge, where the tutorial hands over.
-  void openModes() {
+  /// The tutorial's last lesson points at Daily; opening it finishes the tour.
+  void openDaily() {
     if (tutorialActive && tutorialStep == TutorialStep.dailyChallenge) {
       skipTutorial();
     }
-    showModes();
+    unawaited(showDaily());
   }
 
-  Widget selectionHeader(double page) {
-    return Row(
+  /// A mode tile puts that world on the Continue card without starting it,
+  /// so Classic can still choose a level before Play.
+  void chooseWorld(int index) {
+    if (returning ||
+        !game.waitingForInput ||
+        ModalRoute.of(context)?.isCurrent != true)
+      return;
+    setState(() => prepareWorld(index));
+  }
+
+  IconData worldIcon(int index) => switch (arcadeModes[index]) {
+    GameMode.infinite => Icons.all_inclusive_rounded,
+    GameMode.classic => Icons.adjust_rounded,
+    _ => Icons.bubble_chart_outlined,
+  };
+
+  String worldShortTitle(int index) =>
+      arcadeModes[index] == GameMode.merge2048 ? 'Merge' : worldTitle(index);
+
+  /// What a tile would continue: Classic's next level, otherwise the record.
+  String worldTileDetail(int index) {
+    if (arcadeModes[index] == GameMode.classic) {
+      return 'Level ${worldLevel(index)}';
+    }
+    final best = savedWorldScore(index);
+    if (best > 0) return 'Best ${formatCompactScore(best)}';
+    return arcadeModes[index] == GameMode.infinite ? 'Endless' : 'New';
+  }
+
+  bool get dailyPlayedToday =>
+      profile.dailyRecord(DailyChallenge.key(DateTime.now())).attempts > 0;
+
+  /// Wallet and Classic stars on the left, daily prizes and settings on the
+  /// right, and the wordmark beneath them when the screen has room.
+  Widget menuHeader() {
+    final stars = profile.totalStars;
+    final bar = Row(
       children: [
-        // Modes are also one swipe away in the carousel, so the full mode
-        // list sits in the quiet corner and Achievements gets the big button.
-        MenuQuietButton(
-          key: tutorialDailyKey,
-          icon: Icons.grid_view_rounded,
-          tooltip: 'Modes',
-          onPressed: carouselMoving ? null : openModes,
-        ),
-        MenuQuietButton(
-          icon: Icons.redeem_outlined,
-          tooltip: 'Daily prizes',
-          badge: profile.dailyPrizeAvailable,
-          onPressed: carouselMoving ? null : showDailyPrizes,
-        ),
         Expanded(
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Bold ROLL, thin gold RISE: the Montserrat wordmark.
-                  Text.rich(
-                    TextSpan(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                WalletButton(profile: profile, onClosed: () => setState(() {})),
+                const SizedBox(width: 8),
+                Semantics(
+                  label: '$stars Classic stars earned',
+                  excludeSemantics: true,
+                  child: Container(
+                    key: const ValueKey('menu-star-total'),
+                    padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+                    decoration: BoxDecoration(
+                      color: menuGold.withAlpha(16),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: menuGold.withAlpha(70)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextSpan(
-                          text: 'ROLL',
-                          style: TextStyle(
-                            color: menuSceneryText,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        TextSpan(
-                          text: 'RISE',
+                        Icon(Icons.star_rounded, color: menuGold, size: 20),
+                        const SizedBox(width: 5),
+                        Text(
+                          formatMenuScore(stars),
                           style: TextStyle(
                             color: menuGold,
-                            fontWeight: FontWeight.w200,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
                     ),
-                    semanticsLabel: 'ROLLRISE',
-                    style: TextStyle(
-                      fontFamily: 'RollriseTitle',
-                      fontSize: 30,
-                      letterSpacing: 3,
-                      height: 1.15,
-                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
+        ),
+        const SizedBox(width: 8),
+        MenuQuietButton(
+          icon: Icons.redeem_outlined,
+          tooltip: 'Daily prizes',
+          badge: profile.dailyPrizeAvailable,
+          onPressed: showDailyPrizes,
         ),
         MenuQuietButton(
           icon: Icons.tune_rounded,
           tooltip: 'Settings',
-          onPressed: carouselMoving ? null : showSettings,
+          onPressed: showSettings,
+        ),
+      ],
+    );
+    if (compactMenu) return Center(child: bar);
+    return Column(
+      children: [
+        SizedBox(height: 48, child: bar),
+        Expanded(
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              // Bold ROLL, thin gold RISE: the Montserrat wordmark.
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'ROLL',
+                      style: TextStyle(
+                        color: menuSceneryText,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'RISE',
+                      style: TextStyle(
+                        color: menuGold,
+                        fontWeight: FontWeight.w200,
+                      ),
+                    ),
+                  ],
+                ),
+                semanticsLabel: 'ROLLRISE',
+                style: const TextStyle(
+                  fontFamily: 'RollriseTitle',
+                  fontSize: 26,
+                  letterSpacing: 3,
+                  height: 1.15,
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
 
-  /// Side arrows hint that more modes sit beside the current one.
-  Widget modeArrow(int index, int step) {
-    final target = index + step;
-    final enabled = target >= 0 && target < arcadeModes.length;
-    return SizedBox(
-      width: 44,
-      child: AnimatedOpacity(
-        opacity: enabled ? 1 : 0,
-        duration: const Duration(milliseconds: 180),
-        child: IconButton(
-          key: ValueKey(step < 0 ? 'mode-previous' : 'mode-next'),
-          tooltip: step < 0 ? 'Previous mode' : 'Next mode',
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-          onPressed: uiAction(
-            context,
-            enabled && !carouselMoving
-                ? () => carouselKey.currentState?.select(target)
-                : null,
+  /// The other two worlds. A tap puts a world on the card above.
+  Widget modeTiles(int selected, Color tint) {
+    final height = compactMenu ? 54.0 : 64.0;
+    final tiles = <Widget>[
+      for (var mode = 0; mode < arcadeModes.length; mode++)
+        if (mode != selected)
+          MenuModeTile(
+            key: ValueKey('mode-$mode'),
+            icon: worldIcon(mode),
+            title: worldShortTitle(mode),
+            detail: worldTileDetail(mode),
+            semanticLabel:
+                'Choose ${worldTitle(mode)}, ${worldTileDetail(mode)}',
+            tint: tint,
+            height: height,
+            // The tutorial keeps its lessons on their own world.
+            onPressed: tutorialActive ? null : () => chooseWorld(mode),
           ),
-          icon: Icon(
-            step < 0 ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-            color: menuGold,
-            size: 30,
-          ),
-        ),
-      ),
+    ];
+    return Row(
+      children: [
+        for (var i = 0; i < tiles.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: tiles[i]),
+        ],
+      ],
     );
   }
 
-  Widget carouselFooter(double page) {
-    final index = page.round().clamp(0, arcadeModes.length - 1);
-    final classic = index == 1;
+  Widget menuNavBar(Color tint) => SizedBox(
+    height: compactMenu ? 50 : 54,
+    child: MenuGlass(
+      tint: tint,
+      radius: 18,
+      child: Row(
+        children: [
+          Expanded(
+            child: KeyedSubtree(
+              key: tutorialDailyKey,
+              child: MenuNavItem(
+                key: const ValueKey('mode-daily'),
+                icon: Icons.today_outlined,
+                label: 'Daily',
+                // A gold dot until today's board has been played.
+                badge: !dailyPlayedToday && !tutorialActive,
+                hintLabel: 'New daily board',
+                hintKey: 'daily-new-hint',
+                onPressed:
+                    tutorialActive &&
+                        tutorialStep != TutorialStep.dailyChallenge
+                    ? null
+                    : openDaily,
+              ),
+            ),
+          ),
+          Expanded(
+            child: KeyedSubtree(
+              key: shopOriginKey,
+              child: MenuNavItem(
+                key: game.waitingForInput ? const ValueKey('board-shop') : null,
+                icon: Icons.storefront_outlined,
+                label: 'Shop',
+                badge: profile.shopUpgradeAvailable,
+                onPressed: showBallShop,
+              ),
+            ),
+          ),
+          Expanded(
+            child: KeyedSubtree(
+              key: achievementsOriginKey,
+              child: MenuNavItem(
+                icon: Icons.emoji_events_outlined,
+                label: 'Achievements',
+                badge: profile.achievementsReady > 0,
+                hintLabel: 'Achievement rewards ready',
+                hintKey: 'achievement-ready-hint',
+                onPressed: showAchievements,
+              ),
+            ),
+          ),
+          Expanded(
+            child: MenuNavItem(
+              key: const ValueKey('menu-club'),
+              icon: Icons.groups_outlined,
+              label: 'Club',
+              onPressed: showClub,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// The Continue card's words and Play, then the other modes and the bar.
+  Widget menuFooter() {
+    final index = selectedMode;
+    final classic = arcadeModes[index] == GameMode.classic;
     final landscape = usesLandscapeMenu(MediaQuery.sizeOf(context));
+    final tint = BallWorld.of(profile.selectedBall).accent;
     return Align(
       alignment: landscape ? Alignment.center : Alignment.bottomCenter,
       child: ConstrainedBox(
@@ -2698,30 +2748,22 @@ class _GameScreenState extends State<GameScreen>
             children: [
               SizedBox(
                 height: compactMenu ? 26 : 34,
-                child: Row(
-                  children: [
-                    modeArrow(index, -1),
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          worldTitle(index),
-                          key: const ValueKey('selected-mode-title'),
-                          style: TextStyle(
-                            color: menuSceneryText,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: -.4,
-                          ),
-                        ),
-                      ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    worldTitle(index),
+                    key: const ValueKey('selected-mode-title'),
+                    style: TextStyle(
+                      color: menuSceneryText,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: -.4,
                     ),
-                    modeArrow(index, 1),
-                  ],
+                  ),
                 ),
               ),
               SizedBox(
-                height: compactMenu ? 14 : 18,
+                height: compactMenu ? 16 : 20,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -2729,7 +2771,7 @@ class _GameScreenState extends State<GameScreen>
                     key: const ValueKey('selected-mode-subtitle'),
                     style: TextStyle(
                       color: menuSceneryMuted,
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: 1,
                       fontWeight: FontWeight.w500,
                     ),
@@ -2737,11 +2779,11 @@ class _GameScreenState extends State<GameScreen>
                 ),
               ),
               SizedBox(
-                height: 48,
+                height: 44,
                 child: classic
                     ? Center(
                         child: FractionallySizedBox(
-                          widthFactor: 1,
+                          widthFactor: .62,
                           child: Tooltip(
                             key: tutorialLevelsKey,
                             message: 'Level ${worldLevel(index)}',
@@ -2750,133 +2792,34 @@ class _GameScreenState extends State<GameScreen>
                               label: 'All levels',
                               icon: Icons.route_rounded,
                               tooltip: 'All levels',
-                              // Shorter than the row, so it clears the subtitle.
-                              height: 42,
-                              tint: BallWorld.of(profile.selectedBall).accent,
-                              onPressed: carouselMoving ? null : selectLevel,
+                              height: 38,
+                              tint: tint,
+                              onPressed: selectLevel,
                             ),
                           ),
                         ),
                       )
                     : MenuBestScore(score: savedWorldScore(index)),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: KeyedSubtree(
-                      key: shopOriginKey,
-                      child: MenuActionButton(
-                        key: game.waitingForInput
-                            ? const ValueKey('board-shop')
-                            : null,
-                        label: 'Shop',
-                        icon: Icons.storefront_outlined,
-                        tooltip: 'Gear shop',
-                        upgradeAvailable: profile.shopUpgradeAvailable,
-                        tint: BallWorld.of(profile.selectedBall).accent,
-                        onPressed: carouselMoving ? null : showBallShop,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: MenuActionButton(
-                      key: achievementsOriginKey,
-                      label: 'Achievements',
-                      icon: Icons.emoji_events_outlined,
-                      tooltip: 'Achievements',
-                      upgradeAvailable: profile.achievementsReady > 0,
-                      hintLabel: 'Achievement rewards ready',
-                      hintKey: 'achievement-ready-hint',
-                      tint: BallWorld.of(profile.selectedBall).accent,
-                      onPressed: carouselMoving ? null : showAchievements,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               KeyedSubtree(
                 key: tutorialPlayKey,
                 child: PremiumPlayButton(
                   height: compactMenu ? 56 : 64,
-                  label: arcadeModes[index] == GameMode.classic
-                      ? 'PLAY LEVEL ${worldLevel(index)}'
-                      : 'PLAY',
+                  label: classic ? 'PLAY LEVEL ${worldLevel(index)}' : 'PLAY',
                   key: game.waitingForInput
                       ? const ValueKey('menu-play')
                       : null,
-                  onPressed:
-                      carouselMoving || !game.waitingForInput || returning
+                  onPressed: !game.waitingForInput || returning
                       ? null
                       : playSelectedWorld,
                 ),
               ),
-              SizedBox(height: compactMenu ? 8 : 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var mode = 0; mode < arcadeModes.length; mode++)
-                          Flexible(
-                            child: Tooltip(
-                              message: worldTitle(mode),
-                              child: Semantics(
-                                label: '${worldTitle(mode)}, ${mode + 1} of 3',
-                                selected: selectedMode == mode,
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    key: ValueKey('mode-$mode'),
-                                    onTap: uiAction(
-                                      context,
-                                      carouselMoving
-                                          ? null
-                                          : () => carouselKey.currentState
-                                                ?.select(mode),
-                                    ),
-                                    borderRadius: BorderRadius.circular(18),
-                                    child: SizedBox(
-                                      width: 48,
-                                      height: 48,
-                                      child: Center(
-                                        child: Container(
-                                          width:
-                                              7 +
-                                              15 *
-                                                  (1 -
-                                                      (page - mode).abs().clamp(
-                                                        0.0,
-                                                        1.0,
-                                                      )),
-                                          height: 5,
-                                          decoration: BoxDecoration(
-                                            color: selectedMode == mode
-                                                ? menuGold
-                                                : menuSceneryMuted.withAlpha(
-                                                    80,
-                                                  ),
-                                            borderRadius: BorderRadius.circular(
-                                              4,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
+              SizedBox(height: compactMenu ? 8 : 10),
+              modeTiles(index, tint),
+              SizedBox(height: compactMenu ? 6 : 8),
+              menuNavBar(tint),
+              SizedBox(height: compactMenu ? 4 : 6),
             ],
           ),
         ),
@@ -2891,26 +2834,16 @@ class _GameScreenState extends State<GameScreen>
       builder: (context, drift, reveal) => ModeCarousel(
         key: carouselKey,
         selected: selectedMode,
-        locked:
-            tutorialActive ||
-            playArmed ||
-            !game.waitingForInput ||
-            returning ||
-            !entrance.isDismissed,
         expansion: expansion,
         controlInset: controlStrip(game),
-        acceptSwipe: acceptsWorldSwipe,
-        onMoving: (moving) => setState(() {
-          carouselMoving = moving;
-          game.inputLocked = moving || (!tutorialBoard && !playArmed);
-        }),
-        onSelected: (index) => setState(() {
-          if (index != selectedMode) prepareWorld(index);
-        }),
         worldBuilder: (context, index) => world(context, index, drift),
         builder: (context, worlds, page) {
           final low = page.floor().clamp(0, arcadeModes.length - 1),
               high = page.ceil().clamp(0, arcadeModes.length - 1);
+          // The mode whose living scene fills the menu behind the stage.
+          final backdropMode =
+              arcadeModes[page.round().clamp(0, arcadeModes.length - 1)];
+          final reducedMotion = MediaQuery.disableAnimationsOf(context);
           final background = Color.lerp(
             Color.lerp(
               worldColors[low],
@@ -2928,7 +2861,7 @@ class _GameScreenState extends State<GameScreen>
               game.waitingForInput && !returning && entrance.isDismissed;
           final window = MediaQuery.sizeOf(context);
           final landscapeMenu = usesLandscapeMenu(window);
-          const compactHeaderHeight = 64.0, compactFooterHeight = 284.0;
+          const compactHeaderHeight = 64.0, compactFooterHeight = 272.0;
           // Short landscape windows must fit both the header and footer after
           // scaling, including the device's safe insets.
           final menuScale = compactMenu && landscapeMenu
@@ -2950,6 +2883,26 @@ class _GameScreenState extends State<GameScreen>
               : 310.0 * menuScale;
           final menuGap = compactMenu ? 4.0 : 12.0;
           final controlHeight = bottomControlHeight(context);
+          // The open stage between header and footer, where the backdrop keeps
+          // its lively actors clear of the menu text.
+          final insets = MediaQuery.paddingOf(context);
+          final open = 1 - expansion;
+          final stageTop = insets.top * open + headerHeight + menuGap * open;
+          final backdropStage = landscapeMenu
+              ? Rect.fromLTRB(
+                  0,
+                  stageTop,
+                  window.width - menuFooterWidth * open,
+                  window.height - insets.bottom * open,
+                )
+              : Rect.fromLTRB(
+                  0,
+                  stageTop,
+                  window.width,
+                  window.height -
+                      insets.bottom * open -
+                      (menuFooterHeight + menuGap) * open,
+                );
           final stageBackground = Color.lerp(
             background,
             menuSceneryShade,
@@ -2976,12 +2929,23 @@ class _GameScreenState extends State<GameScreen>
                       child: IgnorePointer(
                         child: Opacity(
                           opacity: chromeOpacity,
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              painter: PremiumMenuBackdrop(
-                                profile.selectedBall,
-                                drift,
-                                page: page,
+                          // Each mode shows its own living scene; choosing a
+                          // mode crossfades between them.
+                          child: AnimatedSwitcher(
+                            duration: reducedMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 420),
+                            child: RepaintBoundary(
+                              key: ValueKey(backdropMode),
+                              child: CustomPaint(
+                                size: Size.infinite,
+                                painter: ModeMenuBackdrop(
+                                  mode: backdropMode,
+                                  drift: drift,
+                                  scene: menuScene,
+                                  reducedMotion: reducedMotion,
+                                  stage: backdropStage,
+                                ),
                               ),
                             ),
                           ),
@@ -3048,7 +3012,7 @@ class _GameScreenState extends State<GameScreen>
                                                 child: SafeArea(
                                                   top: false,
                                                   bottom: false,
-                                                  child: selectionHeader(page),
+                                                  child: menuHeader(),
                                                 ),
                                               ),
                                             ),
@@ -3108,7 +3072,7 @@ class _GameScreenState extends State<GameScreen>
                                                 animation: reveal,
                                                 child: ScaledMenuChrome(
                                                   scale: menuScale,
-                                                  child: carouselFooter(page),
+                                                  child: menuFooter(),
                                                 ),
                                               ),
                                             ),

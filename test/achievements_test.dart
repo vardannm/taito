@@ -198,20 +198,10 @@ void main() {
     );
   }
 
-  testWidgets('the menu button opens achievements; Modes does not list them', (
-    tester,
-  ) async {
+  testWidgets('the bottom bar opens achievements', (tester) async {
     final p = PlayerProfile()..tutorialSeen = true;
     await tester.pumpWidget(ArcadeApp(profile: p));
     await tester.pump();
-    await tester.tap(findTooltip('Modes'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('ACHIEVEMENTS'), findsNothing);
-    expect(find.text('GEAR SHOP'), findsNothing);
-    await tester.tap(findTooltip('Back'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(findTooltip('Achievements').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -222,12 +212,13 @@ void main() {
   });
 
   testWidgets(
-    'the big menu button opens achievements; Modes is in the corner',
+    'the bar opens achievements; every mode is on the menu, no Modes page',
     (tester) async {
       final p = PlayerProfile()..tutorialSeen = true;
       await tester.pumpWidget(ArcadeApp(profile: p));
       await tester.pump();
-      expect(findTooltip('Modes'), findsOneWidget);
+      expect(findTooltip('Modes'), findsNothing);
+      expect(find.byKey(const ValueKey('mode-daily')), findsOneWidget);
       expect(find.text('Arcade'), findsNothing);
       await tester.tap(find.text('Achievements'));
       await tester.pump();
@@ -238,7 +229,7 @@ void main() {
     },
   );
 
-  testWidgets('achievements and the arcade open full screen and swipe closed', (
+  testWidgets('achievements and the club open full screen and close', (
     tester,
   ) async {
     final p = PlayerProfile()..tutorialSeen = true;
@@ -254,15 +245,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(AchievementSheet), findsNothing);
-    await tester.tap(findTooltip('Modes'));
+    await tester.tap(find.byKey(const ValueKey('menu-club')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Your arcade'), findsOneWidget);
+    expect(find.text('Keep climbing.'), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
-    await tester.tap(findTooltip('Back'));
+    await tester.binding.handlePopRoute();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Your arcade'), findsNothing);
+    expect(find.text('Keep climbing.'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

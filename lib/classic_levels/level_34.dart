@@ -14,12 +14,36 @@ const classicLevel34 = ClassicLevelDefinition(
     Hole(290, 60, target: 8),
     Hole(150, 52, target: 9),
     Hole(286, 196, target: 10),
-    Hole(48, 268, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0)),
-    Hole(96, 268, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0)),
-    Hole(144, 268, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0)),
-    Hole(192, 268, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0)),
-    Hole(240, 268, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0)),
-    Hole(288, 268, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0)),
+    Hole(
+      48,
+      268,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0),
+    ),
+    Hole(
+      96,
+      268,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0),
+    ),
+    Hole(
+      144,
+      268,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0),
+    ),
+    Hole(
+      192,
+      268,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0),
+    ),
+    Hole(
+      240,
+      268,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0),
+    ),
+    Hole(
+      288,
+      268,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0),
+    ),
     Hole(72, 44),
     Hole(120, 44),
     Hole(216, 44),
@@ -58,7 +82,8 @@ const classicLevel34 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Thread crossing",
-  finaleRule: "The gate breathes while the wandering eye sweeps the floor below. Thread through on the quiet side.",
+  finaleRule:
+      "The gate breathes while the wandering eye sweeps the floor below. Thread through on the quiet side.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

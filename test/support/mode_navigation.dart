@@ -11,8 +11,12 @@ Future<void> openClassicLevels(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+/// Puts world [index] on the menu's Continue card by tapping its mode tile.
+/// The world already there has no tile.
 Future<void> selectWorld(WidgetTester tester, int index) async {
-  await tester.tap(find.byKey(ValueKey('mode-$index')));
+  final tile = find.byKey(ValueKey('mode-$index'));
+  if (tile.evaluate().isEmpty) return;
+  await tester.tap(tile);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
   await tester.pump();

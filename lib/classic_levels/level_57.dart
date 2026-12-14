@@ -11,11 +11,42 @@ const classicLevel57 = ClassicLevelDefinition(
     Hole(230, 250, target: 5),
     Hole(60, 200, target: 6),
     Hole(290, 190, target: 7),
-    Hole(150, 270, target: 8, motion: HoleMotion(path: HazardMotion.oval, radiusX: 26, radiusY: 14, period: 6.2, phase: 3.141592653589793)),
+    Hole(
+      150,
+      270,
+      target: 8,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 26,
+        radiusY: 14,
+        period: 6.2,
+        phase: 3.141592653589793,
+      ),
+    ),
     Hole(300, 50, target: 9),
     Hole(130, 50, target: 10),
-    Hole(150, 150, motion: HoleMotion(path: HazardMotion.oval, radiusX: 50, radiusY: 18, period: 5.4, phase: 0)),
-    Hole(100, 320, motion: HoleMotion(path: HazardMotion.oval, radiusX: 34, radiusY: 14, period: 5, phase: 1.571)),
+    Hole(
+      150,
+      150,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 50,
+        radiusY: 18,
+        period: 5.4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      100,
+      320,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 34,
+        radiusY: 14,
+        period: 5,
+        phase: 1.571,
+      ),
+    ),
     Hole(48, 40),
     Hole(48, 82),
     Hole(48, 124),
@@ -52,10 +83,10 @@ const classicLevel57 = ClassicLevelDefinition(
     Hole(302.6, 397),
     Hole(302.6, 439),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Long orbit",
-  finaleRule: "An oval eye and a round one keep different time. Watch both before you commit.",
+  finaleRule:
+      "An oval eye and a round one keep different time. Watch both before you commit.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

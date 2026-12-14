@@ -14,12 +14,36 @@ const classicLevel72 = ClassicLevelDefinition(
     Hole(60, 80, target: 8),
     Hole(180, 60, target: 9),
     Hole(300, 130, target: 10),
-    Hole(54, 300, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 0)),
-    Hole(104, 300, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 1.047)),
-    Hole(154, 300, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 2.094)),
-    Hole(204, 300, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 3.142)),
-    Hole(254, 300, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 4.189)),
-    Hole(304, 300, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 5.236)),
+    Hole(
+      54,
+      300,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 0),
+    ),
+    Hole(
+      104,
+      300,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 1.047),
+    ),
+    Hole(
+      154,
+      300,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 2.094),
+    ),
+    Hole(
+      204,
+      300,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 3.142),
+    ),
+    Hole(
+      254,
+      300,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 4.189),
+    ),
+    Hole(
+      304,
+      300,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.4, phase: 5.236),
+    ),
     Hole(48, 40, size: 0.75),
     Hole(92, 40, size: 1.25),
     Hole(136, 40, size: 0.75),
@@ -58,10 +82,10 @@ const classicLevel72 = ClassicLevelDefinition(
     Hole(136, 421.1, size: 0.75),
     Hole(312, 421.1, size: 0.75),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Light and shadow",
-  finaleRule: "A calmer board: no spiders, one row of breathing shadows and the rising gate.",
+  finaleRule:
+      "A calmer board: no spiders, one row of breathing shadows and the rising gate.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

@@ -20,8 +20,16 @@ const classicLevel31 = ClassicLevelDefinition(
     Hole(212, 300),
     Hole(270, 300),
     Hole(300, 300),
-    Hole(76, 300, pulse: HolePulse(minSize: 0.6, maxSize: 1.6, period: 3.2, phase: 0)),
-    Hole(122, 300, pulse: HolePulse(minSize: 0.6, maxSize: 1.6, period: 3.2, phase: 0)),
+    Hole(
+      76,
+      300,
+      pulse: HolePulse(minSize: 0.6, maxSize: 1.6, period: 3.2, phase: 0),
+    ),
+    Hole(
+      122,
+      300,
+      pulse: HolePulse(minSize: 0.6, maxSize: 1.6, period: 3.2, phase: 0),
+    ),
     Hole(102, 336),
     Hole(156, 336),
     Hole(210, 336),
@@ -59,9 +67,9 @@ const classicLevel31 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Silken threshold",
-  finaleRule: "From here the side rails are lasers. A spider guards the right door: stay outside its dashed ring.",
-  hazards: [
-  ],
+  finaleRule:
+      "From here the side rails are lasers. A spider guards the right door: stay outside its dashed ring.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

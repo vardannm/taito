@@ -94,7 +94,10 @@ void main() {
     expect(sizes.reduce(math.min), closeTo(.4, .01));
     expect(sizes.reduce(math.max), closeTo(2, .01));
     expect(game.board.first.x, 60, reason: 'breathing alone never moves it');
-    expect(game.board.first.reach, closeTo(Hole.openingRadius * 2 + Hole.rimWidth, 1e-9));
+    expect(
+      game.board.first.reach,
+      closeTo(Hole.openingRadius * 2 + Hole.rimWidth, 1e-9),
+    );
     expect(pulse.sizeAt(0), .4);
     expect(pulse.sizeAt(1), closeTo(2, 1e-9));
   });
@@ -123,9 +126,13 @@ void main() {
       size: 2,
       motion: HoleMotion(path: HazardMotion.circle, radiusX: 40),
     );
-    expect(moving.reach, closeTo(Hole.openingRadius * 2 + Hole.rimWidth + 40, 1e-9));
+    expect(
+      moving.reach,
+      closeTo(Hole.openingRadius * 2 + Hole.rimWidth + 40, 1e-9),
+    );
     final targets = [
-      for (var i = 0; i < 10; i++) Hole(50.0 + i * 26, 60.0 + i * 38, target: i + 1),
+      for (var i = 0; i < 10; i++)
+        Hole(50.0 + i * 26, 60.0 + i * 38, target: i + 1),
     ];
     final star = ClassicLevels.starFor([...targets, moving], []);
     final distance = math.sqrt(

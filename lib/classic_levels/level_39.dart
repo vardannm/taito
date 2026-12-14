@@ -14,8 +14,28 @@ const classicLevel39 = ClassicLevelDefinition(
     Hole(60, 60, target: 8),
     Hole(290, 52, target: 9),
     Hole(150, 140, target: 10),
-    Hole(110, 290, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 36, radiusY: 25, period: 4.4, phase: 0)),
-    Hole(270, 360, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 30, radiusY: 25, period: 4, phase: 3.142)),
+    Hole(
+      110,
+      290,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 36,
+        radiusY: 25,
+        period: 4.4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      270,
+      360,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 30,
+        radiusY: 25,
+        period: 4,
+        phase: 3.142,
+      ),
+    ),
     Hole(56, 420),
     Hole(304, 420),
     Hole(102, 48, size: 1.7),
@@ -61,9 +81,9 @@ const classicLevel39 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Tangled brass",
-  finaleRule: "Large brass holes leave narrow channels. Read a channel all the way before you climb.",
-  hazards: [
-  ],
+  finaleRule:
+      "Large brass holes leave narrow channels. Read a channel all the way before you climb.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

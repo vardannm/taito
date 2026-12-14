@@ -14,8 +14,28 @@ const classicLevel35 = ClassicLevelDefinition(
     Hole(290, 140, target: 8),
     Hole(150, 150, target: 9),
     Hole(60, 50, target: 10),
-    Hole(180, 380, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 46, radiusY: 25, period: 4.2, phase: 0)),
-    Hole(180, 200, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 28, period: 3.6, phase: 3.142)),
+    Hole(
+      180,
+      380,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 46,
+        radiusY: 25,
+        period: 4.2,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      200,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 28,
+        period: 3.6,
+        phase: 3.142,
+      ),
+    ),
     Hole(46, 113),
     Hole(46, 205),
     Hole(46, 251),
@@ -66,7 +86,8 @@ const classicLevel35 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "First bite",
-  finaleRule: "This spider is quick. Leave its ring alone and cross the light gate while it is dark.",
+  finaleRule:
+      "This spider is quick. Leave its ring alone and cross the light gate while it is dark.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

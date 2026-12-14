@@ -86,7 +86,8 @@ const classicLevel46 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Crossed territories",
-  finaleRule: "The light gate is dashed now. Slip through a dark gap, or wait for it to fade.",
+  finaleRule:
+      "The light gate is dashed now. Slip through a dark gap, or wait for it to fade.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

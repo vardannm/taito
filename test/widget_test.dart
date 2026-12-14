@@ -32,16 +32,13 @@ void main() {
         'Infinite',
       );
       expect(tester.takeException(), isNull);
-      await tester.tap(findTooltip('Modes'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      // Every mode sits on the menu itself: no Modes page, no Practice.
+      expect(findTooltip('Modes'), findsNothing);
       expect(find.text('HOW TO PLAY'), findsNothing);
       expect(find.text('PRACTICE'), findsNothing);
-      expect(find.text('DAILY'), findsOneWidget);
-      expect(find.text('Classic levels'), findsNothing);
-      Navigator.of(tester.element(find.text('Your arcade'))).pop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('mode-daily')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mode-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mode-2')), findsOneWidget);
       final dynamic state = tester.state(find.byType(GameScreen));
       state.start(
         GameMode.practice,
@@ -66,7 +63,9 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
-  testWidgets('side arrows switch modes', (tester) async {
+  testWidgets('mode tiles put their world on the Continue card', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -80,16 +79,11 @@ void main() {
         .widget<Text>(find.byKey(const ValueKey('selected-mode-title')))
         .data!;
     expect(title(), 'Infinite');
-    Future<void> tapArrow(String key) async {
-      await tester.tap(find.byKey(ValueKey(key)));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump();
-    }
-
-    await tapArrow('mode-next');
-    expect(title(), isNot('Infinite'));
-    await tapArrow('mode-previous');
+    expect(find.byKey(const ValueKey('mode-previous')), findsNothing);
+    expect(find.byKey(const ValueKey('mode-next')), findsNothing);
+    await selectWorld(tester, 1);
+    expect(title(), 'Classic');
+    await selectWorld(tester, 0);
     expect(title(), 'Infinite');
 
     expect(find.textContaining('PRACTICE · '), findsNothing);

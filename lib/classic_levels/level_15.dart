@@ -39,10 +39,10 @@ const classicLevel15 = ClassicLevelDefinition(
     Hole(336, 280),
     Hole(80, 200),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Crosswind",
-  finaleRule: "A marked lane warns before it fires. Cross while the light is dark.",
+  finaleRule:
+      "A marked lane warns before it fires. Cross while the light is dark.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

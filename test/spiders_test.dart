@@ -199,48 +199,47 @@ void main() {
     expect(s.step(1 / 120, 100, 250, 260, 250), isTrue);
   });
   for (final width in [320.0, 430.0, 800.0]) {
-    testWidgets(
-      'road reaches level 50 at width $width with large text',
-      (tester) async {
-        tester.view.physicalSize = Size(width, 700);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        int? chosen;
-        await tester.pumpWidget(
-          MaterialApp(
-            home: MediaQuery(
-              data: MediaQueryData(
-                size: Size(width, 700),
-                textScaler: const TextScaler.linear(1.4),
-              ),
-              child: Scaffold(
-                body: LevelPicker(
-                  selected: 50,
-                  totalStars: 98,
-                  onSelected: (n) => chosen = n,
-                ),
+    testWidgets('road reaches level 50 at width $width with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      int? chosen;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(width, 700),
+              textScaler: const TextScaler.linear(1.4),
+            ),
+            child: Scaffold(
+              body: LevelPicker(
+                selected: 50,
+                totalStars: 98,
+                onSelected: (n) => chosen = n,
               ),
             ),
           ),
-        );
-        expect(find.byType(SliverFixedExtentList), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.byKey(const ValueKey('level-50')),
-          300,
-          scrollable: find.byType(Scrollable).last,
-          maxScrolls: 100,
-        );
-        await tester.pump(const Duration(milliseconds: 200));
-        await Scrollable.ensureVisible(
-          tester.element(find.byKey(const ValueKey('level-50'))),
-          alignment: .5,
-        );
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.byKey(const ValueKey('level-50')));
-        expect(chosen, 50);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox());
-      },
-    );
+        ),
+      );
+      expect(find.byType(SliverFixedExtentList), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('level-50')),
+        300,
+        scrollable: find.byType(Scrollable).last,
+        maxScrolls: 100,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await Scrollable.ensureVisible(
+        tester.element(find.byKey(const ValueKey('level-50'))),
+        alignment: .5,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const ValueKey('level-50')));
+      expect(chosen, 50);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 }

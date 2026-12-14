@@ -74,7 +74,8 @@ const classicLevel76 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Crossed signals",
-  finaleRule: "A lighter board with all four motions: two eyes and two gates. Breathe, then cross.",
+  finaleRule:
+      "A lighter board with all four motions: two eyes and two gates. Breathe, then cross.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

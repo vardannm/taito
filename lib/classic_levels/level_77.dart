@@ -14,12 +14,72 @@ const classicLevel77 = ClassicLevelDefinition(
     Hole(50, 170, target: 8),
     Hole(200, 60, target: 9),
     Hole(290, 40, target: 10),
-    Hole(70, 330, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 0)),
-    Hole(146, 330, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 3.142)),
-    Hole(222, 330, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 0)),
-    Hole(298, 330, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 3.142)),
-    Hole(180, 180, motion: HoleMotion(path: HazardMotion.circle, radiusX: 30, radiusY: 25, period: 5.4, phase: 0)),
-    Hole(180, 180, motion: HoleMotion(path: HazardMotion.circle, radiusX: 30, radiusY: 25, period: 5.4, phase: 3.142)),
+    Hole(
+      70,
+      330,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      146,
+      330,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 3.142,
+      ),
+    ),
+    Hole(
+      222,
+      330,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      298,
+      330,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 3.142,
+      ),
+    ),
+    Hole(
+      180,
+      180,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 30,
+        radiusY: 25,
+        period: 5.4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      180,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 30,
+        radiusY: 25,
+        period: 5.4,
+        phase: 3.142,
+      ),
+    ),
     Hole(48, 40),
     Hole(84, 40),
     Hole(120, 40),
@@ -83,7 +143,8 @@ const classicLevel77 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Celestial weave",
-  finaleRule: "A scissor lane and a turnstile weave through two spiders, two eyes and two gates.",
+  finaleRule:
+      "A scissor lane and a turnstile weave through two spiders, two eyes and two gates.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

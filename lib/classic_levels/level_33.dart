@@ -14,8 +14,28 @@ const classicLevel33 = ClassicLevelDefinition(
     Hole(242, 56, target: 8),
     Hole(150, 252, target: 9),
     Hole(300, 110, target: 10),
-    Hole(180, 392, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 54, radiusY: 25, period: 4.8, phase: 0)),
-    Hole(90, 200, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 34, radiusY: 25, period: 4.2, phase: 1.571)),
+    Hole(
+      180,
+      392,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 54,
+        radiusY: 25,
+        period: 4.8,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      90,
+      200,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 34,
+        radiusY: 25,
+        period: 4.2,
+        phase: 1.571,
+      ),
+    ),
     Hole(48, 48),
     Hole(96, 48),
     Hole(144, 48),
@@ -64,9 +84,9 @@ const classicLevel33 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "The watchful corner",
-  finaleRule: "The spider watches the upper corner. Targets sit close to the rails: arrive slowly.",
-  hazards: [
-  ],
+  finaleRule:
+      "The spider watches the upper corner. Targets sit close to the rails: arrive slowly.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

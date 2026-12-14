@@ -14,18 +14,66 @@ const classicLevel78 = ClassicLevelDefinition(
     Hole(60, 140, target: 8),
     Hole(180, 110, target: 9),
     Hole(300, 40, target: 10),
-    Hole(54, 380, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 0)),
-    Hole(104, 380, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 1.047)),
-    Hole(154, 380, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 2.094)),
-    Hole(204, 380, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 3.142)),
-    Hole(254, 380, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 4.189)),
-    Hole(304, 380, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 5.236)),
-    Hole(54, 220, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 3.142)),
-    Hole(104, 220, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 2.094)),
-    Hole(154, 220, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 1.047)),
-    Hole(204, 220, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 0)),
-    Hole(254, 220, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: -1.047)),
-    Hole(304, 220, pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: -2.094)),
+    Hole(
+      54,
+      380,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 0),
+    ),
+    Hole(
+      104,
+      380,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 1.047),
+    ),
+    Hole(
+      154,
+      380,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 2.094),
+    ),
+    Hole(
+      204,
+      380,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 3.142),
+    ),
+    Hole(
+      254,
+      380,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 4.189),
+    ),
+    Hole(
+      304,
+      380,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 5.236),
+    ),
+    Hole(
+      54,
+      220,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 3.142),
+    ),
+    Hole(
+      104,
+      220,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 2.094),
+    ),
+    Hole(
+      154,
+      220,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 1.047),
+    ),
+    Hole(
+      204,
+      220,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: 0),
+    ),
+    Hole(
+      254,
+      220,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: -1.047),
+    ),
+    Hole(
+      304,
+      220,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.2, period: 3.2, phase: -2.094),
+    ),
     Hole(48, 40),
     Hole(48, 80),
     Hole(48, 320),
@@ -80,7 +128,8 @@ const classicLevel78 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Solar storm",
-  finaleRule: "Two rows of holes roll in opposite directions while dashed gates flare in turn.",
+  finaleRule:
+      "Two rows of holes roll in opposite directions while dashed gates flare in turn.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

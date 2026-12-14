@@ -14,8 +14,16 @@ const classicLevel36 = ClassicLevelDefinition(
     Hole(60, 50, target: 8),
     Hole(230, 120, target: 9),
     Hole(130, 52, target: 10),
-    Hole(180, 300, pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 0)),
-    Hole(180, 160, pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 3.142)),
+    Hole(
+      180,
+      300,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 0),
+    ),
+    Hole(
+      180,
+      160,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 3.142),
+    ),
     Hole(102, 44),
     Hole(210, 44),
     Hole(264, 44),
@@ -65,8 +73,7 @@ const classicLevel36 = ClassicLevelDefinition(
   ],
   finaleTitle: "Two keepers",
   finaleRule: "Two territories now. The safe line runs between them.",
-  hazards: [
-  ],
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

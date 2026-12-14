@@ -28,10 +28,10 @@ const classicLevel12 = ClassicLevelDefinition(
     Hole(124, 374),
     Hole(164, 374),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Crescent",
-  finaleRule: "A marked lane warns before it fires. Cross while the light is dark.",
+  finaleRule:
+      "A marked lane warns before it fires. Cross while the light is dark.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

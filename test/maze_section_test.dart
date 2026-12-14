@@ -80,8 +80,10 @@ void main() {
     expect(gate.contact(90, 260, 90, 340, 7), isNotNull);
     expect(gate.contact(300, 260, 300, 340, 7), isNotNull);
     // Clipping the edge of the opening counts as a hit.
-    expect(gate.contact(gate.gapLeft - 2, 260, gate.gapLeft - 2, 340, 7),
-        isNotNull);
+    expect(
+      gate.contact(gate.gapLeft - 2, 260, gate.gapLeft - 2, 340, 7),
+      isNotNull,
+    );
     // Crossing sideways along the beam's own line.
     expect(gate.contact(60, 300, 320, 300, 7), isNotNull);
     // Nowhere near it.
@@ -105,8 +107,10 @@ void main() {
     final lives = game.lives;
     game.mazeGates
       ..clear()
-      ..add(MazeGate(y: game.screenY(game.ballY), gapCenter: 30, gapWidth: 110)
-        ..step(MazeGate.fadeIn, 0));
+      ..add(
+        MazeGate(y: game.screenY(game.ballY), gapCenter: 30, gapWidth: 110)
+          ..step(MazeGate.fadeIn, 0),
+      );
     game.step(1 / 120);
     expect(game.lives, lives - 1);
     expect(game.phase, GamePhase.playing);

@@ -112,8 +112,7 @@ class AppAnalytics {
       final preferences = SharedPreferencesAsync();
       // Older builds saved 'analytics_opt_in' on every launch, so only its
       // false value is a real choice: the player switched analytics off.
-      final legacyOff =
-          await preferences.getBool('analytics_opt_in') == false;
+      final legacyOff = await preferences.getBool('analytics_opt_in') == false;
       final choice =
           await preferences.getBool(_choiceKey) ?? (legacyOff ? false : null);
       Future<void> apply(bool allow) async {

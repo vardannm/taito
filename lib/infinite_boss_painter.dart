@@ -604,48 +604,60 @@ void paintInfiniteBoss(Canvas canvas, BalanceGame game, bool reducedMotion) {
   canvas.translate(position.dx, position.dy);
   // The practice boss reads as a smaller, lesser version of the real one.
   if (boss.training) canvas.scale(.75);
-  if (chrono) {
-    _paintChrono(canvas, boss, reducedMotion, ink);
-    canvas.restore();
-    canvas.restore();
-    return;
+  paintBossBody(canvas, boss, ink: ink, reducedMotion: reducedMotion);
+  canvas.restore();
+  canvas.restore();
+}
+
+/// The two accent colours each boss wears: its glow and its hot core.
+(Color, Color) bossAccents(BossKind kind) => switch (kind) {
+  BossKind.novaPulsar => (novaCyan, novaViolet),
+  BossKind.tideHerald => (tideLavender, tideCoral),
+  BossKind.venomCrown => (toxicLime, toxicMagenta),
+  BossKind.prismReaver => (const Color(0xFF70F3D4), const Color(0xFFF884D4)),
+  BossKind.stormColossus => (const Color(0xFF51D6E7), const Color(0xFFAA6DF0)),
+  BossKind.eclipseSeraph => (const Color(0xFFFFB543), const Color(0xFFF66C9E)),
+  _ => (const Color(0xFFFFB543), const Color(0xFFE45A42)),
+};
+
+/// One boss's body around the canvas origin, posed by its age and phase. The
+/// game and the menu backdrop share it.
+void paintBossBody(
+  Canvas canvas,
+  InfiniteBoss boss, {
+  required Color ink,
+  required bool reducedMotion,
+}) {
+  final (amber, hot) = bossAccents(boss.kind);
+  switch (boss.kind) {
+    case BossKind.chronoKeeper:
+      _paintChrono(canvas, boss, reducedMotion, ink);
+    case BossKind.novaPulsar:
+      _paintNova(canvas, boss, reducedMotion, ink);
+    case BossKind.tideHerald:
+      _paintTide(canvas, boss, reducedMotion, ink);
+    case BossKind.venomCrown:
+      _paintVenom(canvas, boss, reducedMotion, ink);
+    case BossKind.prismReaver:
+      _paintPrism(canvas, boss, reducedMotion, ink, amber, hot);
+    case BossKind.eclipseSeraph:
+      _paintSeraph(canvas, boss, reducedMotion, ink);
+    case BossKind.stormColossus:
+      _paintColossus(canvas, boss, reducedMotion, ink, amber, hot);
+    case BossKind.skyWarden:
+      _paintWarden(canvas, boss, reducedMotion, ink, amber, hot);
   }
-  if (nova) {
-    _paintNova(canvas, boss, reducedMotion, ink);
-    canvas.restore();
-    canvas.restore();
-    return;
-  }
-  if (tide) {
-    _paintTide(canvas, boss, reducedMotion, ink);
-    canvas.restore();
-    canvas.restore();
-    return;
-  }
-  if (venom) {
-    _paintVenom(canvas, boss, reducedMotion, ink);
-    canvas.restore();
-    canvas.restore();
-    return;
-  }
-  if (prism) {
-    _paintPrism(canvas, boss, reducedMotion, ink, amber, hot);
-    canvas.restore();
-    canvas.restore();
-    return;
-  }
-  if (seraph) {
-    _paintSeraph(canvas, boss, reducedMotion, ink);
-    canvas.restore();
-    canvas.restore();
-    return;
-  }
-  if (storm) {
-    _paintColossus(canvas, boss, reducedMotion, ink, amber, hot);
-    canvas.restore();
-    canvas.restore();
-    return;
-  }
+}
+
+void _paintWarden(
+  Canvas canvas,
+  InfiniteBoss boss,
+  bool reducedMotion,
+  Color ink,
+  Color amber,
+  Color hot,
+) {
+  const shell = Color(0xFF243638), pale = Color(0xFFFFF0C5);
   // A broad armored hornet silhouette, larger than ordinary rail visitors.
   final pulse = reducedMotion ? 0.0 : boss.recoil;
   final time = reducedMotion ? 0.0 : boss.age;
@@ -739,8 +751,6 @@ void paintInfiniteBoss(Canvas canvas, BalanceGame game, bool reducedMotion) {
       _outline(pale.withAlpha((pulse * 220).round()), 2),
     );
   }
-  canvas.restore();
-  canvas.restore();
 }
 
 void _paintChrono(

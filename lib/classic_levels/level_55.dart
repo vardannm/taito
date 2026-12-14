@@ -23,8 +23,28 @@ const classicLevel55 = ClassicLevelDefinition(
     Hole(96, 240),
     Hole(107.3, 198),
     Hole(138, 167.3),
-    Hole(180, 240, motion: HoleMotion(path: HazardMotion.circle, radiusX: 30, radiusY: 25, period: 8, phase: 0)),
-    Hole(180, 240, motion: HoleMotion(path: HazardMotion.circle, radiusX: 56, radiusY: 25, period: 8, phase: 0)),
+    Hole(
+      180,
+      240,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 30,
+        radiusY: 25,
+        period: 8,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      240,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 56,
+        radiusY: 25,
+        period: 8,
+        phase: 0,
+      ),
+    ),
     Hole(92, 40),
     Hole(136, 40),
     Hole(224, 40),
@@ -68,7 +88,8 @@ const classicLevel55 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Clockface",
-  finaleRule: "The hand sweeps the clock. Cross through its doors behind the hand, or take the long way round.",
+  finaleRule:
+      "The hand sweeps the clock. Cross through its doors behind the hand, or take the long way round.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

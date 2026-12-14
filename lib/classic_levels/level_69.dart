@@ -75,7 +75,8 @@ const classicLevel69 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Moving horizon",
-  finaleRule: "The lying gate is dashed, and its dashes slide sideways. Pass through a gap as it drifts by.",
+  finaleRule:
+      "The lying gate is dashed, and its dashes slide sideways. Pass through a gap as it drifts by.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

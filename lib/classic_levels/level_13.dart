@@ -44,8 +44,7 @@ const classicLevel13 = ClassicLevelDefinition(
     Hole(240, 320),
     Hole(280, 310),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "",
   finaleRule: "",
   hazards: [
@@ -59,9 +58,7 @@ const classicLevel13 = ClassicLevelDefinition(
       phase: 0,
       warningSeconds: 2.4,
       liveSeconds: 1.2,
-      positions: [
-        ClassicHazardPosition(target: 1, x: 100, y: 280),
-      ],
+      positions: [ClassicHazardPosition(target: 1, x: 100, y: 280)],
     ),
   ],
   firstHazardAfter: 3,

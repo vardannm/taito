@@ -47,8 +47,7 @@ const classicLevel17 = ClassicLevelDefinition(
     Hole(100, 130),
     Hole(160, 80),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "",
   finaleRule: "",
   hazards: [
@@ -62,9 +61,7 @@ const classicLevel17 = ClassicLevelDefinition(
       phase: 0,
       warningSeconds: 2.4,
       liveSeconds: 1.2,
-      positions: [
-        ClassicHazardPosition(target: 1, x: 160, y: 280),
-      ],
+      positions: [ClassicHazardPosition(target: 1, x: 160, y: 280)],
     ),
     ClassicHazardWave(
       kind: HazardKind.movingHole,
@@ -76,9 +73,7 @@ const classicLevel17 = ClassicLevelDefinition(
       phase: 0,
       warningSeconds: 2.4,
       liveSeconds: 3,
-      positions: [
-        ClassicHazardPosition(target: 1, x: 60, y: 450),
-      ],
+      positions: [ClassicHazardPosition(target: 1, x: 60, y: 450)],
     ),
   ],
   firstHazardAfter: 3,

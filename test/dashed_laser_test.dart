@@ -6,19 +6,18 @@ SpecialHazard laser({
   double dashLength = 0,
   double dashGap = 30,
   double dashSpeed = 0,
-}) =>
-    SpecialHazard(
-      HazardKind.laser,
-      x: 180,
-      y: 300,
-      warningSeconds: 0,
-      liveSeconds: 10,
-      motion: HazardMotion.stationary,
-      orientation: LaserOrientation.horizontal,
-      dashLength: dashLength,
-      dashGap: dashGap,
-      dashSpeed: dashSpeed,
-    )..step(1 / 120, 0);
+}) => SpecialHazard(
+  HazardKind.laser,
+  x: 180,
+  y: 300,
+  warningSeconds: 0,
+  liveSeconds: 10,
+  motion: HazardMotion.stationary,
+  orientation: LaserOrientation.horizontal,
+  dashLength: dashLength,
+  dashGap: dashGap,
+  dashSpeed: dashSpeed,
+)..step(1 / 120, 0);
 
 /// Whether a ball crossing the beam straight down at [x] is hit.
 bool crossing(SpecialHazard h, double x) => h.hits(x, 280, x, 320);
@@ -70,10 +69,14 @@ void main() {
     )..step(1 / 120, 0);
     // The ball rests at (180, 493) on the launch platform.
     bool restingHit(SpecialHazard h) => [
-      for (var i = 0; i < 240; i++) (h..step(1 / 120, 0)).hits(180, 493, 180, 493),
+      for (var i = 0; i < 240; i++)
+        (h..step(1 / 120, 0)).hits(180, 493, 180, 493),
     ].any((hit) => hit);
     expect(restingHit(vertical(537)), isTrue);
     expect(restingHit(vertical(SpecialHazard.startClearBottom)), isFalse);
-    expect(vertical(SpecialHazard.startClearBottom).hits(180, 440, 180, 460), isTrue);
+    expect(
+      vertical(SpecialHazard.startClearBottom).hits(180, 440, 180, 460),
+      isTrue,
+    );
   });
 }

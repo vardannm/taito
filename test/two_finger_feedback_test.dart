@@ -19,13 +19,17 @@ void main() {
         home: PivotBoard(game: game, frame: ValueNotifier(0)),
       ),
     );
-    TwoFingerFeedbackPainter painter() => tester
-        .widget<CustomPaint>(
-          find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is TwoFingerFeedbackPainter,
-          ),
-        )
-        .painter as TwoFingerFeedbackPainter;
+    TwoFingerFeedbackPainter painter() =>
+        tester
+                .widget<CustomPaint>(
+                  find.byWidgetPredicate(
+                    (w) =>
+                        w is CustomPaint &&
+                        w.painter is TwoFingerFeedbackPainter,
+                  ),
+                )
+                .painter
+            as TwoFingerFeedbackPainter;
     expect(painter().hintOpacity, 1);
     expect(painter().fingers, isEmpty);
 

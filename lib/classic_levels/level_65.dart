@@ -76,7 +76,8 @@ const classicLevel65 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Vertical dance",
-  finaleRule: "A sweeping gate, a round eye, an oval eye and a spider. Each keeps its own beat.",
+  finaleRule:
+      "A sweeping gate, a round eye, an oval eye and a spider. Each keeps its own beat.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

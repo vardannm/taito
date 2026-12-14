@@ -11,12 +11,22 @@ const classicLevel23 = ClassicLevelDefinition(
     Hole(190, 310, target: 5),
     Hole(240, 190, target: 6),
     Hole(170, 210, target: 7),
-    Hole(100, 160, target: 8, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 40, radiusY: 25, period: 4, phase: 0)),
+    Hole(
+      100,
+      160,
+      target: 8,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 40,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
     Hole(120, 70, target: 9),
     Hole(200, 70, target: 10),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "",
   finaleRule: "",
   hazards: [
@@ -34,9 +44,7 @@ const classicLevel23 = ClassicLevelDefinition(
       stopAboveStart: true,
       warningSeconds: 2.4,
       liveSeconds: 999,
-      positions: [
-        ClassicHazardPosition(target: 1, x: 180, y: 250),
-      ],
+      positions: [ClassicHazardPosition(target: 1, x: 180, y: 250)],
     ),
   ],
   firstHazardAfter: 1,

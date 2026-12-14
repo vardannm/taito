@@ -6,7 +6,18 @@ const classicLevel22 = ClassicLevelDefinition(
   holes: [
     Hole(130, 160, target: 1),
     Hole(250, 150, target: 2),
-    Hole(150, 90, target: 3, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 40, radiusY: 25, period: 4, phase: 0)),
+    Hole(
+      150,
+      90,
+      target: 3,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 40,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
     Hole(280, 300, target: 4),
     Hole(174.94940694145288, 361.46810826146714, target: 5),
     Hole(85.74055429382955, 314.65594819496175, target: 6),
@@ -33,10 +44,22 @@ const classicLevel22 = ClassicLevelDefinition(
     Hole(200, 54),
     Hole(320, 54),
     Hole(150, 230),
-    Hole(190, 130, pulse: HolePulse(minSize: 0.2, maxSize: 2.5, period: 1.5, phase: 0)),
+    Hole(
+      190,
+      130,
+      pulse: HolePulse(minSize: 0.2, maxSize: 2.5, period: 1.5, phase: 0),
+    ),
     Hole(320, 320),
-    Hole(60, 410, pulse: HolePulse(minSize: 0.4, maxSize: 2.5, period: 3, phase: 0)),
-    Hole(80, 170, pulse: HolePulse(minSize: 0.2, maxSize: 2.5, period: 2, phase: 0)),
+    Hole(
+      60,
+      410,
+      pulse: HolePulse(minSize: 0.4, maxSize: 2.5, period: 3, phase: 0),
+    ),
+    Hole(
+      80,
+      170,
+      pulse: HolePulse(minSize: 0.2, maxSize: 2.5, period: 2, phase: 0),
+    ),
   ],
   spiders: [
     ClassicSpiderPlacement(
@@ -49,7 +72,8 @@ const classicLevel22 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Tidal turn",
-  finaleRule: "The marked hole sweeps across your approach. Pass behind it or use the other side.",
+  finaleRule:
+      "The marked hole sweeps across your approach. Pass behind it or use the other side.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

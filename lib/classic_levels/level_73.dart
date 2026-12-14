@@ -15,7 +15,17 @@ const classicLevel73 = ClassicLevelDefinition(
     Hole(300, 260, target: 9),
     Hole(60, 50, target: 10),
     Hole(180, 240, size: 2.4),
-    Hole(180, 390, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 40, radiusY: 25, period: 4.4, phase: 0)),
+    Hole(
+      180,
+      390,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 40,
+        radiusY: 25,
+        period: 4.4,
+        phase: 0,
+      ),
+    ),
     Hole(88, 40),
     Hole(128, 40),
     Hole(168, 40),
@@ -80,7 +90,8 @@ const classicLevel73 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Eclipse",
-  finaleRule: "An eye circles the great planet. The two light gates now take turns.",
+  finaleRule:
+      "An eye circles the great planet. The two light gates now take turns.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

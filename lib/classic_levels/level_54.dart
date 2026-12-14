@@ -14,10 +14,50 @@ const classicLevel54 = ClassicLevelDefinition(
     Hole(180, 100, target: 8),
     Hole(300, 60, target: 9),
     Hole(120, 50, target: 10),
-    Hole(110, 180, motion: HoleMotion(path: HazardMotion.circle, radiusX: 24, radiusY: 25, period: 5, phase: 0)),
-    Hole(110, 180, motion: HoleMotion(path: HazardMotion.circle, radiusX: 24, radiusY: 25, period: 5, phase: 3.142)),
-    Hole(250, 170, motion: HoleMotion(path: HazardMotion.circle, radiusX: 24, radiusY: 25, period: 5, phase: 1.571)),
-    Hole(250, 170, motion: HoleMotion(path: HazardMotion.circle, radiusX: 24, radiusY: 25, period: 5, phase: 4.712)),
+    Hole(
+      110,
+      180,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 24,
+        radiusY: 25,
+        period: 5,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      110,
+      180,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 24,
+        radiusY: 25,
+        period: 5,
+        phase: 3.142,
+      ),
+    ),
+    Hole(
+      250,
+      170,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 24,
+        radiusY: 25,
+        period: 5,
+        phase: 1.571,
+      ),
+    ),
+    Hole(
+      250,
+      170,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 24,
+        radiusY: 25,
+        period: 5,
+        phase: 4.712,
+      ),
+    ),
     Hole(48, 40),
     Hole(48, 84),
     Hole(48, 172),
@@ -58,10 +98,10 @@ const classicLevel54 = ClassicLevelDefinition(
     Hole(314.7, 282),
     Hole(314.7, 370),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Twin moons",
-  finaleRule: "Two eyes orbit the lower board. Rise between them while both swing away.",
+  finaleRule:
+      "Two eyes orbit the lower board. Rise between them while both swing away.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

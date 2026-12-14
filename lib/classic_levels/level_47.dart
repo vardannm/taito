@@ -14,12 +14,36 @@ const classicLevel47 = ClassicLevelDefinition(
     Hole(160, 40, target: 8),
     Hole(56, 60, target: 9),
     Hole(300, 44, target: 10),
-    Hole(54, 390, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0)),
-    Hole(104, 390, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -1.047)),
-    Hole(154, 390, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -2.094)),
-    Hole(204, 390, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -3.142)),
-    Hole(254, 390, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -4.189)),
-    Hole(304, 390, pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -5.236)),
+    Hole(
+      54,
+      390,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: 0),
+    ),
+    Hole(
+      104,
+      390,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -1.047),
+    ),
+    Hole(
+      154,
+      390,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -2.094),
+    ),
+    Hole(
+      204,
+      390,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -3.142),
+    ),
+    Hole(
+      254,
+      390,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -4.189),
+    ),
+    Hole(
+      304,
+      390,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.3, period: 3.4, phase: -5.236),
+    ),
     Hole(96, 44),
     Hole(192, 44),
     Hole(240, 44),
@@ -78,9 +102,9 @@ const classicLevel47 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "The gathering",
-  finaleRule: "The spiders gather in the middle. Work around the rim, close to the lasers.",
-  hazards: [
-  ],
+  finaleRule:
+      "The spiders gather in the middle. Work around the rim, close to the lasers.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

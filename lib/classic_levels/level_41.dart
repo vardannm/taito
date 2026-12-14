@@ -41,9 +41,39 @@ const classicLevel41 = ClassicLevelDefinition(
     Hole(258, 165),
     Hole(289, 165),
     Hole(320, 165),
-    Hole(50, 385, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 20, period: 3.6, phase: 0)),
-    Hole(310, 275, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 20, period: 3.8, phase: 3.142)),
-    Hole(50, 165, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 20, period: 3.4, phase: 1.571)),
+    Hole(
+      50,
+      385,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 20,
+        period: 3.6,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      310,
+      275,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 20,
+        period: 3.8,
+        phase: 3.142,
+      ),
+    ),
+    Hole(
+      50,
+      165,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 20,
+        period: 3.4,
+        phase: 1.571,
+      ),
+    ),
     Hole(74, 40),
     Hole(126, 40),
     Hole(282, 40),
@@ -70,9 +100,9 @@ const classicLevel41 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "The long web",
-  finaleRule: "Doors alternate sides and a piston guards each one. Squeezing between wall holes is risky.",
-  hazards: [
-  ],
+  finaleRule:
+      "Doors alternate sides and a piston guards each one. Squeezing between wall holes is risky.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

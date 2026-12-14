@@ -14,8 +14,28 @@ const classicLevel48 = ClassicLevelDefinition(
     Hole(120, 60, target: 8),
     Hole(280, 70, target: 9),
     Hole(80, 130, target: 10),
-    Hole(110, 270, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 34, radiusY: 25, period: 4.2, phase: 0)),
-    Hole(290, 200, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4.6, phase: 3.142)),
+    Hole(
+      110,
+      270,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 34,
+        radiusY: 25,
+        period: 4.2,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      290,
+      200,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4.6,
+        phase: 3.142,
+      ),
+    ),
     Hole(48, 40),
     Hole(156, 40),
     Hole(210, 40),
@@ -86,7 +106,8 @@ const classicLevel48 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Last safe passage",
-  finaleRule: "Eye, light gate and three spiders. Find the one passage that is safe right now.",
+  finaleRule:
+      "Eye, light gate and three spiders. Find the one passage that is safe right now.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

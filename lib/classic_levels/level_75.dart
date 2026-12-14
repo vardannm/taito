@@ -15,12 +15,36 @@ const classicLevel75 = ClassicLevelDefinition(
     Hole(180, 120, target: 9),
     Hole(290, 50, target: 10),
     Hole(180, 250, size: 2.5),
-    Hole(242, 250, pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 0)),
-    Hole(211, 303.7, pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 1.047)),
-    Hole(149, 303.7, pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 2.094)),
-    Hole(118, 250, pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 3.142)),
-    Hole(149, 196.3, pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 4.189)),
-    Hole(211, 196.3, pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 5.236)),
+    Hole(
+      242,
+      250,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 0),
+    ),
+    Hole(
+      211,
+      303.7,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 1.047),
+    ),
+    Hole(
+      149,
+      303.7,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 2.094),
+    ),
+    Hole(
+      118,
+      250,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 3.142),
+    ),
+    Hole(
+      149,
+      196.3,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 4.189),
+    ),
+    Hole(
+      211,
+      196.3,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2, period: 3.6, phase: 5.236),
+    ),
     Hole(86, 40, size: 0.85),
     Hole(124, 40, size: 0.85),
     Hole(162, 40, size: 0.86),
@@ -90,7 +114,8 @@ const classicLevel75 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Gravity well",
-  finaleRule: "The well breathes around its brass heart. Two spiders watch the sides.",
+  finaleRule:
+      "The well breathes around its brass heart. Two spiders watch the sides.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

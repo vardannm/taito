@@ -606,6 +606,9 @@ class PlayerProfile {
   ControlMode _controlMode = ControlMode.twoFinger;
   bool haloJoystick = false;
 
+  /// The mode the menu's Continue card offers: the one last played.
+  GameMode lastPlayedMode = GameMode.infinite;
+
   bool _oneFingerPadAvailable = true;
   bool get oneFingerPadAvailable => _oneFingerPadAvailable;
   bool _needsInitialControlDefault = false;
@@ -952,6 +955,10 @@ class PlayerProfile {
               .supportedMode;
       _needsInitialControlDefault =
           savedMode == null && savedOneFinger == null && !haloJoystick;
+      final savedLastMode = await storage.getString('gilt.lastPlayedMode');
+      lastPlayedMode =
+          GameMode.values.where((m) => m.name == savedLastMode).firstOrNull ??
+          GameMode.infinite;
       classicLevel = (await storage.getInt('gilt.classicLevel') ?? 1).clamp(
         1,
         ClassicLevels.count,
@@ -1034,6 +1041,7 @@ class PlayerProfile {
       );
       await storage.setString('gilt.controlMode', _controlMode.name);
       await storage.setBool('gilt.haloJoystick', haloJoystick);
+      await storage.setString('gilt.lastPlayedMode', lastPlayedMode.name);
       await storage.setDouble('gilt.analogSensitivity', analogSensitivity);
       await storage.setDouble(
         'gilt.twoFingerSensitivity',

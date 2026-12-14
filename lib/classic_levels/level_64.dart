@@ -65,7 +65,8 @@ const classicLevel64 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Narrow beam",
-  finaleRule: "Narrow columns, a narrow sweeping gate and a spider in the middle column.",
+  finaleRule:
+      "Narrow columns, a narrow sweeping gate and a spider in the middle column.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

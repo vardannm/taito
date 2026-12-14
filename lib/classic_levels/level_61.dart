@@ -14,9 +14,27 @@ const classicLevel61 = ClassicLevelDefinition(
     Hole(60, 60, target: 8),
     Hole(190, 90, target: 9),
     Hole(300, 50, target: 10),
-    Hole(180, 330, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 40, radiusY: 25, period: 4.6, phase: 0)),
-    Hole(130, 240, pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 0)),
-    Hole(230, 240, pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 3.142)),
+    Hole(
+      180,
+      330,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 40,
+        radiusY: 25,
+        period: 4.6,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      130,
+      240,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 0),
+    ),
+    Hole(
+      230,
+      240,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.8, period: 3.2, phase: 3.142),
+    ),
     Hole(48, 86),
     Hole(48, 132),
     Hole(48, 178),
@@ -64,10 +82,10 @@ const classicLevel61 = ClassicLevelDefinition(
     Hole(287, 362),
     Hole(287, 454),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Scanning light",
-  finaleRule: "The light gate now slides from side to side while it burns. Cross behind it as it moves away.",
+  finaleRule:
+      "The light gate now slides from side to side while it burns. Cross behind it as it moves away.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

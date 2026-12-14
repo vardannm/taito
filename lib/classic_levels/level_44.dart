@@ -22,8 +22,16 @@ const classicLevel44 = ClassicLevelDefinition(
     Hole(258, 350),
     Hole(289, 350),
     Hole(320, 350),
-    Hole(127, 350, pulse: HolePulse(minSize: 0.6, maxSize: 1.5, period: 3.2, phase: 0)),
-    Hole(173, 350, pulse: HolePulse(minSize: 0.6, maxSize: 1.5, period: 3.2, phase: 0)),
+    Hole(
+      127,
+      350,
+      pulse: HolePulse(minSize: 0.6, maxSize: 1.5, period: 3.2, phase: 0),
+    ),
+    Hole(
+      173,
+      350,
+      pulse: HolePulse(minSize: 0.6, maxSize: 1.5, period: 3.2, phase: 0),
+    ),
     Hole(40, 180),
     Hole(71.4, 180),
     Hole(102.8, 180),
@@ -69,9 +77,9 @@ const classicLevel44 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Silk labyrinth",
-  finaleRule: "Walls make rooms. Each room has a door, and some doors are watched.",
-  hazards: [
-  ],
+  finaleRule:
+      "Walls make rooms. Each room has a door, and some doors are watched.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

@@ -44,10 +44,10 @@ const classicLevel18 = ClassicLevelDefinition(
     Hole(210, 410),
     Hole(310, 360, target: 2),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Broken rhythm",
-  finaleRule: "A marked lane warns before it fires. Cross while the light is dark.",
+  finaleRule:
+      "A marked lane warns before it fires. Cross while the light is dark.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,
@@ -82,9 +82,7 @@ const classicLevel18 = ClassicLevelDefinition(
       phase: 0,
       warningSeconds: 2.4,
       liveSeconds: 3,
-      positions: [
-        ClassicHazardPosition(target: 1, x: 300, y: 430),
-      ],
+      positions: [ClassicHazardPosition(target: 1, x: 300, y: 430)],
     ),
   ],
   firstHazardAfter: 5,

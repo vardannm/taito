@@ -1,6 +1,7 @@
 import 'support/tooltip_finder.dart';
 import 'package:balance_arcade/game.dart';
 import 'package:balance_arcade/main.dart';
+import 'package:balance_arcade/menu_mode_backdrops.dart';
 import 'package:balance_arcade/premium_menu.dart';
 import 'package:balance_arcade/profile.dart';
 import 'package:balance_arcade/rewards.dart';
@@ -129,12 +130,10 @@ void main() {
     (tester) async {
       final game = await launch(tester, ControlMode.oneFinger);
       final scene = find.byWidgetPredicate(
-        (widget) =>
-            widget is CustomPaint && widget.painter is PremiumMenuBackdrop,
+        (widget) => widget is CustomPaint && widget.painter is ModeMenuBackdrop,
       );
       Animation<double> clock() =>
-          (tester.widget<CustomPaint>(scene).painter as PremiumMenuBackdrop)
-              .drift;
+          (tester.widget<CustomPaint>(scene).painter as ModeMenuBackdrop).drift;
       await tester.pump(const Duration(seconds: 1));
       final moving = clock().value;
       await tester.pump(const Duration(seconds: 1));

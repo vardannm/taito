@@ -14,8 +14,28 @@ const classicLevel70 = ClassicLevelDefinition(
     Hole(60, 60, target: 8),
     Hole(190, 120, target: 9),
     Hole(300, 50, target: 10),
-    Hole(120, 380, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 30, radiusY: 25, period: 4.2, phase: 0)),
-    Hole(260, 100, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 26, radiusY: 25, period: 4, phase: 3.142)),
+    Hole(
+      120,
+      380,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 30,
+        radiusY: 25,
+        period: 4.2,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      260,
+      100,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 26,
+        radiusY: 25,
+        period: 4,
+        phase: 3.142,
+      ),
+    ),
     Hole(88, 40),
     Hole(128, 40),
     Hole(168, 40),
@@ -84,7 +104,8 @@ const classicLevel70 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Horizontal dance",
-  finaleRule: "Both gates, an orbiting eye and a spider. The chapter test of moving light.",
+  finaleRule:
+      "Both gates, an orbiting eye and a spider. The chapter test of moving light.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

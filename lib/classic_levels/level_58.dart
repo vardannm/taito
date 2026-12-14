@@ -10,12 +10,43 @@ const classicLevel58 = ClassicLevelDefinition(
     Hole(220, 440, target: 4),
     Hole(300, 260, target: 5),
     Hole(100, 170, target: 6),
-    Hole(260, 160, target: 7, motion: HoleMotion(path: HazardMotion.oval, radiusX: 22, radiusY: 12, period: 5.4, phase: 0)),
+    Hole(
+      260,
+      160,
+      target: 7,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 22,
+        radiusY: 12,
+        period: 5.4,
+        phase: 0,
+      ),
+    ),
     Hole(70, 60, target: 8),
     Hole(230, 60, target: 9),
     Hole(140, 100, target: 10),
-    Hole(180, 360, motion: HoleMotion(path: HazardMotion.oval, radiusX: 70, radiusY: 16, period: 6, phase: 0)),
-    Hole(180, 230, motion: HoleMotion(path: HazardMotion.oval, radiusX: 70, radiusY: 16, period: 6, phase: 3.142)),
+    Hole(
+      180,
+      360,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 70,
+        radiusY: 16,
+        period: 6,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      230,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 70,
+        radiusY: 16,
+        period: 6,
+        phase: 3.142,
+      ),
+    ),
     Hole(48, 40),
     Hole(128, 40),
     Hole(168, 40),
@@ -56,10 +87,10 @@ const classicLevel58 = ClassicLevelDefinition(
     Hole(248, 455.7),
     Hole(288, 455.7),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Oval crossing",
-  finaleRule: "Three ovals cross the middle of the board. Pick the moment when all three are at their ends.",
+  finaleRule:
+      "Three ovals cross the middle of the board. Pick the moment when all three are at their ends.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

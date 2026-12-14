@@ -258,9 +258,10 @@ class LaserDashes {
 
   /// Whether a point [along] the beam touches a dash, with [reach] of slack.
   bool covers(double along, double beamLength, double time, double reach) =>
-      segments(beamLength, time).any(
-        (s) => along >= s.$1 - reach && along <= s.$2 + reach,
-      );
+      segments(
+        beamLength,
+        time,
+      ).any((s) => along >= s.$1 - reach && along <= s.$2 + reach);
 }
 
 /// A laser ring that grows from a fixed center at [speed] units a second,
@@ -540,7 +541,8 @@ class LateEnemyShot {
     final band = 7 + radius;
     double offset(double x, double y, double time) =>
         math.sqrt(
-          math.pow((x - origin.x) * arenaStretch, 2) + math.pow(y - origin.y, 2),
+          math.pow((x - origin.x) * arenaStretch, 2) +
+              math.pow(y - origin.y, 2),
         ) -
         shape.radiusAt(time);
     final count = math.max(1, ((end - start) * 240).ceil());

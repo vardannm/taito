@@ -84,11 +84,14 @@ void main() {
         if (shot.dashes != null && !beams.contains(shot)) beams.add(shot);
       }
     }
-    expect(seen, containsAll([
-      BossPhase.novaRings,
-      BossPhase.dashedRails,
-      BossPhase.novaLance,
-    ]));
+    expect(
+      seen,
+      containsAll([
+        BossPhase.novaRings,
+        BossPhase.dashedRails,
+        BossPhase.novaLance,
+      ]),
+    );
     expect(rings, hasLength(6));
     expect(beams, hasLength(5), reason: 'two pairs of rails and one lance');
     expect(beams.map((shot) => shot.dashes!.gap), everyElement(72.0));

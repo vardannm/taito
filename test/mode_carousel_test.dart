@@ -16,6 +16,8 @@ import 'support/mode_navigation.dart';
 ModeCarouselState carousel(WidgetTester tester) =>
     tester.state(find.byType(ModeCarousel));
 
+/// A horizontal drag across the menu, which used to page worlds and now must
+/// leave the selected world in place.
 Future<void> swipe(
   WidgetTester tester, {
   bool forward = true,
@@ -43,7 +45,7 @@ void main() {
   );
 
   testWidgets(
-    'every world swipes in order, snaps, and never simulates previews',
+    'buttons pick every world, swipes never do, and previews never simulate',
     (tester) async {
       final game = await launch(tester, ControlMode.twoFinger);
       expect(
@@ -54,7 +56,7 @@ void main() {
         arcadeModes.length,
       );
       for (var index = 0; index < arcadeModes.length; index++) {
-        if (index > 0) await swipe(tester);
+        await selectWorld(tester, index);
         expect(carousel(tester).page, closeTo(index.toDouble(), .001));
         expect(game.mode, arcadeModes[index]);
         expect(game.waitingForInput, isTrue);
@@ -62,20 +64,87 @@ void main() {
         expect(game.score, 0);
         expect(game.level, 1);
         expect(tester.getCenter(find.byType(PivotBoard)).dx, closeTo(160, .01));
+        // The selected world is the Continue card; the others are tiles.
+        for (var other = 0; other < arcadeModes.length; other++) {
+          expect(
+            find.byKey(ValueKey('mode-$other')),
+            other == index ? findsNothing : findsOneWidget,
+          );
+        }
+        // Daily lives in the bottom bar, beside Shop and Achievements.
+        final daily = tester.getRect(find.byKey(const ValueKey('mode-daily')));
+        final shop = tester.getRect(find.byKey(const ValueKey('board-shop')));
+        expect(daily.center.dy, closeTo(shop.center.dy, .5));
+        expect(daily.right, lessThanOrEqualTo(shop.left + .5));
+        for (final forward in [true, false]) {
+          await swipe(tester, forward: forward);
+          expect(carousel(tester).page, closeTo(index.toDouble(), .001));
+          expect(game.mode, arcadeModes[index]);
+        }
         expect(tester.takeException(), isNull);
       }
-      await swipe(tester); // End stays on 2048.
-      expect(carousel(tester).page, arcadeModes.length - 1);
-      for (var index = arcadeModes.length - 2; index >= 0; index--) {
-        await swipe(tester, forward: false);
-        expect(game.mode, arcadeModes[index]);
-        expect(carousel(tester).page, index);
-      }
-      await swipe(tester, forward: false);
-      expect(carousel(tester).page, 0);
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('a mode tile chooses its world and waits for Play', (
+    tester,
+  ) async {
+    final game = await launch(tester, ControlMode.oneFinger);
+    expect(game.mode, GameMode.infinite);
+    await selectWorld(tester, 2);
+    expect(game.mode, GameMode.merge2048);
+    expect(game.waitingForInput, isTrue);
+    expect(find.byKey(const ValueKey('start-control-prompt')), findsNothing);
+    expect(find.text('Number Merge'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mode-2')), findsNothing);
+    expect(find.byKey(const ValueKey('mode-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('menu-play')), findsOneWidget);
+    // Classic shows its level list before anything starts.
+    await selectWorld(tester, 1);
+    expect(game.mode, GameMode.classic);
+    expect(find.byKey(const ValueKey('start-control-prompt')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('choose-level')).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the menu reopens on the mode played last', (tester) async {
+    final first = await launch(tester, ControlMode.oneFinger);
+    await selectWorld(tester, 1);
+    await startWorld(tester);
+    expect(first.mode, GameMode.classic);
+    expect(first.waitingForInput, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+
+    final reloaded = PlayerProfile();
+    await reloaded.load();
+    expect(reloaded.lastPlayedMode, GameMode.classic);
+    await tester.pumpWidget(ArcadeApp(profile: reloaded..sound = false));
+    await tester.pump();
+    final game = tester.widget<PivotBoard>(find.byType(PivotBoard)).game;
+    expect(game.mode, GameMode.classic);
+    expect(game.waitingForInput, isTrue);
+    expect(find.byKey(const ValueKey('choose-level')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mode-1')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the Daily tile opens the daily challenge', (tester) async {
+    await launch(tester, ControlMode.oneFinger);
+    await tester.tap(find.byKey(const ValueKey('mode-daily')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      find.byKey(const ValueKey('mode-daily')).hitTestable(),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   for (final control in ControlMode.values) {
     for (var index = 0; index < arcadeModes.length; index++) {
@@ -127,9 +196,10 @@ void main() {
           await tester.pump();
           expect(game.mode, arcadeModes[index]);
           expect(game.waitingForInput, isTrue);
-          final last = arcadeModes.length - 1;
-          await swipe(tester, forward: index < last);
-          expect(carousel(tester).page, index < last ? index + 1 : index - 1);
+          // The menu keeps the world just played on its Continue card.
+          await swipe(tester, from: const Offset(200, 130));
+          expect(carousel(tester).page, index);
+          expect(find.byKey(ValueKey('mode-$index')), findsNothing);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox());
         },
@@ -176,30 +246,31 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-    'short drags cancel back, header swipes work, and keyboard waits for snap',
-    (tester) async {
-      final game = await launch(tester, ControlMode.oneFinger);
-      final finger = await tester.startGesture(const Offset(210, 112));
-      await finger.moveBy(const Offset(-30, 0));
-      await tester.pump();
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
-      expect(game.waitingForInput, isTrue);
-      await finger.cancel();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(carousel(tester).page, 0);
-      await swipe(tester, from: const Offset(220, 110));
-      expect(game.mode, GameMode.classic);
-      await armWorld(tester);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
-      expect(game.waitingForInput, isFalse);
-      expect(game.leftInput, -1);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('menu drags change nothing, and the keyboard waits for Play', (
+    tester,
+  ) async {
+    final game = await launch(tester, ControlMode.oneFinger);
+    final finger = await tester.startGesture(const Offset(210, 112));
+    await finger.moveBy(const Offset(-30, 0));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+    expect(game.waitingForInput, isTrue);
+    await finger.cancel();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(carousel(tester).page, 0);
+    await swipe(tester, from: const Offset(220, 110));
+    expect(game.mode, GameMode.infinite);
+    await selectWorld(tester, 1);
+    expect(game.mode, GameMode.classic);
+    await armWorld(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+    expect(game.waitingForInput, isFalse);
+    expect(game.leftInput, -1);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'stale locked continue selection uses the nearest unlocked level',
@@ -217,36 +288,35 @@ void main() {
   );
 
   for (final control in ControlMode.values) {
-    testWidgets(
-      '$control ignores a second contact during a swipe before rebuilding',
-      (tester) async {
-        final game = await launch(tester, control);
-        final swipeFinger = await tester.startGesture(
-          const Offset(220, 80),
-          pointer: 61,
-        );
-        await swipeFinger.moveBy(const Offset(-110, 0));
-        // Intentionally no pump: hit testing still sees the old control widgets.
-        final second = await tester.startGesture(
-          contact(tester, game),
-          pointer: 62,
-        );
-        await second.moveBy(const Offset(4, -5));
-        expect(game.waitingForInput, isTrue);
-        expect(game.controlHeld, isFalse);
-        expect(game.pivotTargets, [null, null]);
-        await second.up();
-        await swipeFinger.up();
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.pump();
-        expect(game.mode, GameMode.classic);
-        expect(game.inputLocked, isTrue);
-        await startWorld(tester);
-        expect(game.waitingForInput, isFalse);
-        await tester.pumpWidget(const SizedBox());
-      },
-    );
+    testWidgets('$control ignores menu contacts until Play arms the board', (
+      tester,
+    ) async {
+      final game = await launch(tester, control);
+      final swipeFinger = await tester.startGesture(
+        const Offset(220, 80),
+        pointer: 61,
+      );
+      await swipeFinger.moveBy(const Offset(-110, 0));
+      // Intentionally no pump: hit testing still sees the menu's widgets.
+      final second = await tester.startGesture(
+        contact(tester, game),
+        pointer: 62,
+      );
+      await second.moveBy(const Offset(4, -5));
+      expect(game.waitingForInput, isTrue);
+      expect(game.controlHeld, isFalse);
+      expect(game.pivotTargets, [null, null]);
+      await second.up();
+      await swipeFinger.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(game.mode, GameMode.infinite);
+      expect(game.inputLocked, isTrue);
+      await startWorld(tester);
+      expect(game.waitingForInput, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 
   for (final mode in [GameMode.infinite, GameMode.merge2048]) {
@@ -362,12 +432,21 @@ void main() {
       );
       final game = await launch(tester, ControlMode.analog);
       for (var index = 1; index < arcadeModes.length; index++) {
-        await tester.tap(find.byKey(ValueKey('mode-$index')));
-        await tester.pump();
+        await selectWorld(tester, index);
         expect(game.mode, arcadeModes[index]);
         expect(carousel(tester).page, index);
         expect(tester.takeException(), isNull);
       }
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('mode-0'))),
+        matchesSemantics(
+          label: 'Choose Infinite, Endless',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
       await tester.pumpWidget(const SizedBox());
     },
   );

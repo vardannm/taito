@@ -14,8 +14,28 @@ const classicLevel71 = ClassicLevelDefinition(
     Hole(60, 80, target: 8),
     Hole(150, 120, target: 9),
     Hole(290, 50, target: 10),
-    Hole(180, 250, motion: HoleMotion(path: HazardMotion.circle, radiusX: 26, radiusY: 25, period: 5, phase: 0)),
-    Hole(180, 250, motion: HoleMotion(path: HazardMotion.circle, radiusX: 26, radiusY: 25, period: 5, phase: 3.142)),
+    Hole(
+      180,
+      250,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 26,
+        radiusY: 25,
+        period: 5,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      250,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 26,
+        radiusY: 25,
+        period: 5,
+        phase: 3.142,
+      ),
+    ),
     Hole(48, 40),
     Hole(48, 120),
     Hole(48, 160),
@@ -78,7 +98,8 @@ const classicLevel71 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Orbital crossing",
-  finaleRule: "Two orbiting eyes, a turnstile, a spider and the sweeping gate cross paths in the middle.",
+  finaleRule:
+      "Two orbiting eyes, a turnstile, a spider and the sweeping gate cross paths in the middle.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

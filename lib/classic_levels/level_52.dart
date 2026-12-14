@@ -24,8 +24,28 @@ const classicLevel52 = ClassicLevelDefinition(
     Hole(115.9, 287),
     Hole(115.9, 213),
     Hole(143, 185.9),
-    Hole(180, 250, motion: HoleMotion(path: HazardMotion.circle, radiusX: 34, radiusY: 25, period: 5.4, phase: 0)),
-    Hole(180, 250, motion: HoleMotion(path: HazardMotion.circle, radiusX: 34, radiusY: 25, period: 5.4, phase: 3.142)),
+    Hole(
+      180,
+      250,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 34,
+        radiusY: 25,
+        period: 5.4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      250,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 34,
+        radiusY: 25,
+        period: 5.4,
+        phase: 3.142,
+      ),
+    ),
     Hole(48, 86),
     Hole(48, 132),
     Hole(48, 178),
@@ -55,10 +75,10 @@ const classicLevel52 = ClassicLevelDefinition(
     Hole(287, 40),
     Hole(287, 454),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Roundabout",
-  finaleRule: "Cut through the roundabout between the turning bar, or go around. The light gate keeps its rhythm.",
+  finaleRule:
+      "Cut through the roundabout between the turning bar, or go around. The light gate keeps its rhythm.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

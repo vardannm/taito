@@ -215,7 +215,16 @@ class SpecialHazard {
         horizontal ? 336 : laserBottom,
       )) {
         final hit = horizontal
-            ? _rectContact(ax, ay - _oldY, bx, by - y, low - pad, high + pad, -10, 10)
+            ? _rectContact(
+                ax,
+                ay - _oldY,
+                bx,
+                by - y,
+                low - pad,
+                high + pad,
+                -10,
+                10,
+              )
             : _rectContact(
                 ax - _oldX,
                 ay,

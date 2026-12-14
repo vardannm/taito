@@ -4,14 +4,63 @@ part of '../classic_levels.dart';
 const classicLevel20 = ClassicLevelDefinition(
   name: "Outward bound",
   holes: [
-    Hole(60, 310, pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0)),
-    Hole(130, 310, pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0)),
-    Hole(200, 310, pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0)),
-    Hole(270, 310, pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0)),
+    Hole(
+      60,
+      310,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0),
+    ),
+    Hole(
+      130,
+      310,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0),
+    ),
+    Hole(
+      200,
+      310,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0),
+    ),
+    Hole(
+      270,
+      310,
+      pulse: HolePulse(minSize: 0.5, maxSize: 2.5, period: 3, phase: 0),
+    ),
     Hole(320, 260),
-    Hole(260, 260, target: 1, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 40, radiusY: 25, period: 4, phase: 0)),
-    Hole(170, 260, target: 2, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 40, radiusY: 25, period: 4, phase: 0)),
-    Hole(70, 260, target: 3, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 40, radiusY: 25, period: 4, phase: 0)),
+    Hole(
+      260,
+      260,
+      target: 1,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 40,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      170,
+      260,
+      target: 2,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 40,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      70,
+      260,
+      target: 3,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 40,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
     Hole(110, 220, target: 4),
     Hole(210, 220, target: 5),
     Hole(300, 220, target: 6),
@@ -44,7 +93,8 @@ const classicLevel20 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "The wandering eye",
-  finaleRule: "The marked hole sweeps across your approach. Pass behind it or use the other side.",
+  finaleRule:
+      "The marked hole sweeps across your approach. Pass behind it or use the other side.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

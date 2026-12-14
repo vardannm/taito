@@ -57,10 +57,10 @@ const classicLevel63 = ClassicLevelDefinition(
     Hole(186, 438.4, size: 0.75),
     Hole(278, 438.4, size: 0.75),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Lighthouse",
-  finaleRule: "The sweeping gate is dashed: lit stretches slide along it. Slip through a dark stretch or wait it out.",
+  finaleRule:
+      "The sweeping gate is dashed: lit stretches slide along it. Slip through a dark stretch or wait it out.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

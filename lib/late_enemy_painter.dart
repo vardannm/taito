@@ -223,6 +223,27 @@ void paintLateEnemy(Canvas canvas, BalanceGame game, bool reducedMotion) {
   }
   canvas.restore();
 
+  paintLateEnemyBody(
+    canvas,
+    enemy,
+    origin: origin,
+    target: target,
+    ink: ink,
+    reducedMotion: reducedMotion,
+  );
+}
+
+/// One visitor's body at [origin], facing [target], posed by its encounter
+/// clock. The game and the menu backdrop share it.
+void paintLateEnemyBody(
+  Canvas canvas,
+  LateEnemyEncounter enemy, {
+  required Offset origin,
+  required Offset target,
+  required Color ink,
+  required bool reducedMotion,
+}) {
+  final accent = _enemyAccent(enemy.kind, ink == Colors.white);
   // Pose is derived from the encounter clock: no extra tickers, particles,
   // simulation objects, blur, or offscreen layers. Motion stays near the fixed
   // perch; all aim, warnings, projectile paths, and collision geometry stay put.

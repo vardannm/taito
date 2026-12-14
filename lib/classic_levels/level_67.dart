@@ -14,9 +14,27 @@ const classicLevel67 = ClassicLevelDefinition(
     Hole(90, 90, target: 8),
     Hole(290, 190, target: 9),
     Hole(160, 60, target: 10),
-    Hole(180, 410, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 60, radiusY: 25, period: 5, phase: 0)),
-    Hole(60, 410, pulse: HolePulse(minSize: 0.5, maxSize: 1.6, period: 3, phase: 0)),
-    Hole(300, 410, pulse: HolePulse(minSize: 0.5, maxSize: 1.6, period: 3, phase: 3.142)),
+    Hole(
+      180,
+      410,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 60,
+        radiusY: 25,
+        period: 5,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      60,
+      410,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.6, period: 3, phase: 0),
+    ),
+    Hole(
+      300,
+      410,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.6, period: 3, phase: 3.142),
+    ),
     Hole(48, 40),
     Hole(100, 40),
     Hole(204, 40),
@@ -56,10 +74,10 @@ const classicLevel67 = ClassicLevelDefinition(
     Hole(256, 370),
     Hole(308, 370),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Low horizon",
-  finaleRule: "The rising gate lies low, between the launch and every target. Time the climb through it.",
+  finaleRule:
+      "The rising gate lies low, between the launch and every target. Time the climb through it.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

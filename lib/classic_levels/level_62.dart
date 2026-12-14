@@ -14,10 +14,50 @@ const classicLevel62 = ClassicLevelDefinition(
     Hole(180, 60, target: 8),
     Hole(60, 90, target: 9),
     Hole(290, 40, target: 10),
-    Hole(120, 370, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 24, period: 3.6, phase: 0)),
-    Hole(120, 220, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 28, period: 4, phase: 3.142)),
-    Hole(240, 330, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 24, period: 3.8, phase: 1.571)),
-    Hole(240, 170, motion: HoleMotion(path: HazardMotion.vertical, radiusX: 40, radiusY: 28, period: 4.2, phase: 4.712)),
+    Hole(
+      120,
+      370,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 24,
+        period: 3.6,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      120,
+      220,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 28,
+        period: 4,
+        phase: 3.142,
+      ),
+    ),
+    Hole(
+      240,
+      330,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 24,
+        period: 3.8,
+        phase: 1.571,
+      ),
+    ),
+    Hole(
+      240,
+      170,
+      motion: HoleMotion(
+        path: HazardMotion.vertical,
+        radiusX: 40,
+        radiusY: 28,
+        period: 4.2,
+        phase: 4.712,
+      ),
+    ),
     Hole(48, 40),
     Hole(48, 128),
     Hole(48, 216),
@@ -62,10 +102,10 @@ const classicLevel62 = ClassicLevelDefinition(
     Hole(314.7, 282),
     Hole(314.7, 326),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "Shifting columns",
-  finaleRule: "Pistons rise and fall in two columns. The sweeping gate and the orbiting eye share the middle.",
+  finaleRule:
+      "Pistons rise and fall in two columns. The sweeping gate and the orbiting eye share the middle.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

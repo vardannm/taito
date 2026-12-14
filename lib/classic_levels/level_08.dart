@@ -36,12 +36,10 @@ const classicLevel08 = ClassicLevelDefinition(
     Hole(150, 310),
     Hole(110, 210),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "",
   finaleRule: "",
-  hazards: [
-  ],
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

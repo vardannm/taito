@@ -14,8 +14,16 @@ const classicLevel43 = ClassicLevelDefinition(
     Hole(280, 120, target: 8),
     Hole(140, 60, target: 9),
     Hole(60, 110, target: 10),
-    Hole(180, 260, pulse: HolePulse(minSize: 0.5, maxSize: 1.9, period: 3.2, phase: 0)),
-    Hole(320, 220, pulse: HolePulse(minSize: 0.5, maxSize: 1.6, period: 3, phase: 3.142)),
+    Hole(
+      180,
+      260,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.9, period: 3.2, phase: 0),
+    ),
+    Hole(
+      320,
+      220,
+      pulse: HolePulse(minSize: 0.5, maxSize: 1.6, period: 3, phase: 3.142),
+    ),
     Hole(48, 44),
     Hole(106, 44),
     Hole(164, 44),
@@ -78,9 +86,9 @@ const classicLevel43 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Three sentinels",
-  finaleRule: "Three spiders stand guard. Read the gaps between their rings before you climb.",
-  hazards: [
-  ],
+  finaleRule:
+      "Three spiders stand guard. Read the gaps between their rings before you climb.",
+  hazards: [],
   firstHazardAfter: 3,
   hazardInterval: 9,
 );

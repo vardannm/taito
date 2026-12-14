@@ -79,29 +79,26 @@ void main() {
     },
   );
 
-  test(
-    'spiders call off pursuit and keep moving while the ball returns',
-    () {
-      final game = BalanceGame()..start(levelNumber: 31);
-      final spider = game.spiders.first;
-      spider.chasing = true;
-      placeAt(game, game.activeHole!);
-      expect(game.phase, GamePhase.sinking);
-      final x = spider.x, y = spider.y, time = spider.time;
-      advance(game, .2);
-      expect(spider.time, greaterThan(time));
-      expect((spider.x, spider.y), isNot((x, y)));
-      advance(game, 1.2);
-      expect(game.phase, GamePhase.playing);
-      expect(game.spiders.first, same(spider));
-      expect(spider.chasing, isFalse);
-      expect(spider.time, greaterThan(1.4));
-      expect(game.lives, 3);
-      game.start(levelNumber: 31);
-      expect(game.spiders.first.time, 0);
-      expect(game.spiders.first.chasing, isFalse);
-    },
-  );
+  test('spiders call off pursuit and keep moving while the ball returns', () {
+    final game = BalanceGame()..start(levelNumber: 31);
+    final spider = game.spiders.first;
+    spider.chasing = true;
+    placeAt(game, game.activeHole!);
+    expect(game.phase, GamePhase.sinking);
+    final x = spider.x, y = spider.y, time = spider.time;
+    advance(game, .2);
+    expect(spider.time, greaterThan(time));
+    expect((spider.x, spider.y), isNot((x, y)));
+    advance(game, 1.2);
+    expect(game.phase, GamePhase.playing);
+    expect(game.spiders.first, same(spider));
+    expect(spider.chasing, isFalse);
+    expect(spider.time, greaterThan(1.4));
+    expect(game.lives, 3);
+    game.start(levelNumber: 31);
+    expect(game.spiders.first.time, 0);
+    expect(game.spiders.first.chasing, isFalse);
+  });
 
   test(
     'a live beam overlapping the respawn cannot take a life before separation',

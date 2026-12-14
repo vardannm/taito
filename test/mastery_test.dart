@@ -1,4 +1,3 @@
-import 'support/tooltip_finder.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -438,10 +437,7 @@ void main() {
       ..sound = false
       ..haptics = false;
     await tester.pumpWidget(ArcadeApp(profile: p));
-    await tester.tap(findTooltip('Modes'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('DAILY'));
+    await tester.tap(find.byKey(const ValueKey('mode-daily')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.ensureVisible(find.text('PLAY DAILY'));

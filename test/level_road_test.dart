@@ -1,5 +1,6 @@
 import 'package:balance_arcade/level_picker.dart';
 import 'package:balance_arcade/levels.dart';
+import 'package:balance_arcade/menu_mode_backdrops.dart';
 import 'package:balance_arcade/premium_menu.dart';
 import 'package:balance_arcade/rewards.dart';
 import 'package:balance_arcade/game.dart';
@@ -191,17 +192,33 @@ void main() {
         ),
         findsOneWidget,
       );
-      final backdrop =
-          tester
-                  .widget<CustomPaint>(
-                    find.byWidgetPredicate(
-                      (w) =>
-                          w is CustomPaint && w.painter is PremiumMenuBackdrop,
-                    ),
-                  )
-                  .painter
-              as PremiumMenuBackdrop;
-      expect(backdrop.page, closeTo(index.toDouble(), .001));
+      // The new scene fades in over the last one, then stands alone.
+      final mode = [
+        GameMode.infinite,
+        GameMode.classic,
+        GameMode.merge2048,
+      ][index];
+      ModeMenuBackdrop? backdrop(GameMode shown) {
+        final found = find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              w.painter is ModeMenuBackdrop &&
+              (w.painter as ModeMenuBackdrop).mode == shown,
+        );
+        return found.evaluate().isEmpty
+            ? null
+            : tester.widget<CustomPaint>(found).painter as ModeMenuBackdrop;
+      }
+
+      expect(backdrop(mode), isNotNull);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is ModeMenuBackdrop,
+        ),
+        findsOneWidget,
+      );
+      expect(backdrop(mode), isNotNull);
       expect(tester.takeException(), isNull);
     }
     await tester.pumpWidget(const SizedBox());

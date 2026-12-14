@@ -121,67 +121,6 @@ class MenuReveal extends StatelessWidget {
   );
 }
 
-class PremiumMenuBackdrop extends CustomPainter {
-  PremiumMenuBackdrop(this.ball, this.drift, {this.page = 0})
-    : super(repaint: drift);
-  final BallCosmetic ball;
-  final double page;
-  final Animation<double> drift;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final world = BallWorld.of(ball);
-    final w = size.width, h = size.height;
-    final phase = drift.value * math.pi * 2;
-    Color modeColor(List<Color> colors) {
-      final p = page.clamp(0.0, 2.0);
-      return Color.lerp(colors[p.floor()], colors[p.ceil()], p - p.floor())!;
-    }
-
-    final night = modeColor(const [
-      Color(0xFF07171E),
-      Color(0xFF201B14),
-      Color(0xFF1C162E),
-    ]);
-    // The equipped ball's own world fills the screen, scaled to cover it, so
-    // a new ball changes the whole menu. The scenery picture is cached.
-    final scale = math.max(w / 340, h / 540);
-    final art = Rect.fromCenter(
-      center: Offset(w / 2, h * .42),
-      width: 340 * scale,
-      height: 540 * scale,
-    );
-    canvas.drawRect(Offset.zero & size, Paint()..color = world.bottom);
-    canvas.save();
-    // A slow breath of movement keeps the scene alive without distraction.
-    canvas.translate(0, math.sin(phase) * 2);
-    paintBallWorld(canvas, art.inflate(4), ball);
-    canvas.restore();
-    // Dim the top behind the title and fade into the menu colour behind the
-    // buttons, so text stays readable and the ball stays the brightest thing.
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0, .3, .62, .84, 1],
-          colors: [
-            night.withAlpha(150),
-            night.withAlpha(60),
-            night.withAlpha(40),
-            menuSceneryShade.withAlpha(185),
-            menuSceneryShade,
-          ],
-        ).createShader(Offset.zero & size),
-    );
-  }
-
-  @override
-  bool shouldRepaint(PremiumMenuBackdrop old) =>
-      old.ball != ball || old.drift != drift || old.page != page;
-}
-
 class MenuBallStage extends CustomPainter {
   MenuBallStage(
     this.ball,
@@ -804,6 +743,181 @@ class ShopHintIcon extends StatelessWidget {
       backgroundColor: menuGold,
       smallSize: 8,
       child: Icon(icon, size: size, color: color),
+    ),
+  );
+}
+
+/// Frosted glass over the world behind the menu, tinted toward the equipped
+/// world, shared by the mode tiles and the bottom bar.
+class MenuGlass extends StatelessWidget {
+  const MenuGlass({
+    super.key,
+    required this.tint,
+    required this.child,
+    this.radius = 16,
+  });
+  final Color tint;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = Color.lerp(const Color(0xFF0C1C21), tint, .16)!;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: glass.withAlpha(140),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: Color.lerp(Colors.white, tint, .4)!.withAlpha(55),
+            ),
+          ),
+          child: Material(color: Colors.transparent, child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// A mode button under Play: its icon, name, and the record or level
+/// it would continue.
+class MenuModeTile extends StatelessWidget {
+  const MenuModeTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.semanticLabel,
+    required this.onPressed,
+    required this.tint,
+    this.height = 64,
+    this.badge = false,
+  });
+  final IconData icon;
+  final String title, detail, semanticLabel;
+  final VoidCallback? onPressed;
+  final Color tint;
+  final double height;
+
+  /// A gold dot for something new, such as an unplayed daily board.
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onPressed != null,
+    label: semanticLabel,
+    // The label replaces the tile's texts, so the tap is announced here.
+    onTap: uiAction(context, onPressed),
+    excludeSemantics: true,
+    child: SizedBox(
+      height: height,
+      child: MenuGlass(
+        tint: tint,
+        child: InkWell(
+          onTap: uiAction(context, onPressed),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+            // Large text shrinks the whole label to the tile, never past it.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ShopHintIcon(
+                    icon,
+                    size: height < 60 ? 18 : 21,
+                    available: badge,
+                    color: menuGold,
+                    hintLabel: '$title has something new',
+                    hintKey: 'mode-tile-hint',
+                  ),
+                  SizedBox(height: height < 60 ? 2 : 4),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: 'sans-serif',
+                      color: menuSceneryText,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    detail,
+                    style: TextStyle(
+                      fontFamily: 'sans-serif',
+                      color: menuSceneryMuted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// One destination in the menu's bottom bar: an icon over a short label, with
+/// an optional gold dot.
+class MenuNavItem extends StatelessWidget {
+  const MenuNavItem({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.badge = false,
+    this.hintLabel = 'Upgrade available in Shop',
+    this.hintKey = 'shop-upgrade-hint',
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool badge;
+  final String hintLabel, hintKey;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: InkWell(
+      onTap: uiAction(context, onPressed),
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        // Large text shrinks the label to the bar, never past it.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ShopHintIcon(
+                icon,
+                size: 22,
+                available: badge,
+                color: menuSceneryText,
+                hintLabel: hintLabel,
+                hintKey: hintKey,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'sans-serif',
+                  color: menuSceneryMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

@@ -15,10 +15,50 @@ const classicLevel79 = ClassicLevelDefinition(
     Hole(290, 40, target: 9),
     Hole(110, 130, target: 10),
     Hole(180, 230, size: 2.5),
-    Hole(180, 230, motion: HoleMotion(path: HazardMotion.circle, radiusX: 56, radiusY: 25, period: 7, phase: 0)),
-    Hole(180, 230, motion: HoleMotion(path: HazardMotion.circle, radiusX: 56, radiusY: 25, period: 7, phase: 1.571)),
-    Hole(180, 230, motion: HoleMotion(path: HazardMotion.circle, radiusX: 56, radiusY: 25, period: 7, phase: 3.142)),
-    Hole(180, 230, motion: HoleMotion(path: HazardMotion.circle, radiusX: 56, radiusY: 25, period: 7, phase: 4.712)),
+    Hole(
+      180,
+      230,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 56,
+        radiusY: 25,
+        period: 7,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      230,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 56,
+        radiusY: 25,
+        period: 7,
+        phase: 1.571,
+      ),
+    ),
+    Hole(
+      180,
+      230,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 56,
+        radiusY: 25,
+        period: 7,
+        phase: 3.142,
+      ),
+    ),
+    Hole(
+      180,
+      230,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 56,
+        radiusY: 25,
+        period: 7,
+        phase: 4.712,
+      ),
+    ),
     Hole(88, 40, size: 0.75),
     Hole(128, 40, size: 0.76),
     Hole(168, 40, size: 0.77),
@@ -85,7 +125,8 @@ const classicLevel79 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Event horizon",
-  finaleRule: "Four holes orbit the great centre. Cross the horizon between them, or go around.",
+  finaleRule:
+      "Four holes orbit the great centre. Cross the horizon between them, or go around.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

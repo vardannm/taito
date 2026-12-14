@@ -9,7 +9,18 @@ const classicLevel74 = ClassicLevelDefinition(
     Hole(50, 210, target: 3),
     Hole(210, 440, target: 4),
     Hole(300, 200, target: 5),
-    Hole(100, 370, target: 6, motion: HoleMotion(path: HazardMotion.oval, radiusX: 18, radiusY: 10, period: 5.6, phase: 0)),
+    Hole(
+      100,
+      370,
+      target: 6,
+      motion: HoleMotion(
+        path: HazardMotion.oval,
+        radiusX: 18,
+        radiusY: 10,
+        period: 5.6,
+        phase: 0,
+      ),
+    ),
     Hole(250, 150, target: 7),
     Hole(60, 90, target: 8),
     Hole(300, 60, target: 9),
@@ -71,7 +82,8 @@ const classicLevel74 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Perihelion",
-  finaleRule: "The long oval is quick through the middle and slow at the ends. Cross at its far end.",
+  finaleRule:
+      "The long oval is quick through the middle and slow at the ends. Cross at its far end.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

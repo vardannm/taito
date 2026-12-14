@@ -14,10 +14,50 @@ const classicLevel42 = ClassicLevelDefinition(
     Hole(60, 120, target: 8),
     Hole(190, 60, target: 9),
     Hole(300, 60, target: 10),
-    Hole(70, 200, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 0)),
-    Hole(146, 200, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 3.142)),
-    Hole(222, 200, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 0)),
-    Hole(298, 200, motion: HoleMotion(path: HazardMotion.horizontal, radiusX: 24, radiusY: 25, period: 4, phase: 3.142)),
+    Hole(
+      70,
+      200,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      146,
+      200,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 3.142,
+      ),
+    ),
+    Hole(
+      222,
+      200,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      298,
+      200,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 24,
+        radiusY: 25,
+        period: 4,
+        phase: 3.142,
+      ),
+    ),
     Hole(48, 40),
     Hole(48, 84),
     Hole(48, 172),
@@ -82,7 +122,8 @@ const classicLevel42 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Narrow escape",
-  finaleRule: "The wandering eye returns between two spiders. Escape along the edges of their rings.",
+  finaleRule:
+      "The wandering eye returns between two spiders. Escape along the edges of their rings.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

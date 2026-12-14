@@ -66,7 +66,8 @@ const classicLevel38 = ClassicLevelDefinition(
     ),
   ],
   finaleTitle: "Hidden courtyard",
-  finaleRule: "Two targets wait inside the courtyard. Use its doors, and cross the light gate while it is dark.",
+  finaleRule:
+      "Two targets wait inside the courtyard. Use its doors, and cross the light gate while it is dark.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.laser,

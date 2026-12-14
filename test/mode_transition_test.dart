@@ -17,7 +17,7 @@ void main() {
   );
 
   testWidgets(
-    'inactive themed worlds stay frozen and partial swipes leave the live game untouched',
+    'inactive themed worlds stay frozen and menu drags leave the live game untouched',
     (tester) async {
       final game = await launch(tester, ControlMode.twoFinger);
       final dynamic state = screen(tester);
@@ -52,8 +52,12 @@ void main() {
       expect(game.runSerial, serial);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump();
+      // Worlds change only by their buttons, never by a drag.
+      expect(game.mode, GameMode.infinite);
+      expect(game.runSerial, serial);
+      expect(state.ticker.isActive, isFalse);
+      await selectWorld(tester, 1);
       expect(game.mode, GameMode.classic);
-      expect(game.runSerial, serial + 1);
       expect(state.ticker.isActive, isFalse);
       await selectWorld(tester, 2);
       expect(game.hasMergeResources, isTrue);

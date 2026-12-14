@@ -10,12 +10,43 @@ const classicLevel51 = ClassicLevelDefinition(
     Hole(210, 440, target: 4),
     Hole(300, 200, target: 5),
     Hole(120, 130, target: 6),
-    Hole(280, 300, target: 7, motion: HoleMotion(path: HazardMotion.circle, radiusX: 16, radiusY: 25, period: 6.4, phase: 0)),
+    Hole(
+      280,
+      300,
+      target: 7,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 16,
+        radiusY: 25,
+        period: 6.4,
+        phase: 0,
+      ),
+    ),
     Hole(60, 60, target: 8),
     Hole(260, 90, target: 9),
     Hole(150, 50, target: 10),
-    Hole(180, 380, motion: HoleMotion(path: HazardMotion.circle, radiusX: 28, radiusY: 25, period: 6, phase: 0)),
-    Hole(180, 380, motion: HoleMotion(path: HazardMotion.circle, radiusX: 28, radiusY: 25, period: 6, phase: 3.142)),
+    Hole(
+      180,
+      380,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 28,
+        radiusY: 25,
+        period: 6,
+        phase: 0,
+      ),
+    ),
+    Hole(
+      180,
+      380,
+      motion: HoleMotion(
+        path: HazardMotion.circle,
+        radiusX: 28,
+        radiusY: 25,
+        period: 6,
+        phase: 3.142,
+      ),
+    ),
     Hole(98, 40),
     Hole(198, 40),
     Hole(248, 40),
@@ -46,10 +77,10 @@ const classicLevel51 = ClassicLevelDefinition(
     Hole(73, 429.7),
     Hole(273, 429.7),
   ],
-  spiders: [
-  ],
+  spiders: [],
   finaleTitle: "First orbit",
-  finaleRule: "The wandering eye now circles. So do the turnstile and one target: time your pass behind them.",
+  finaleRule:
+      "The wandering eye now circles. So do the turnstile and one target: time your pass behind them.",
   hazards: [
     ClassicHazardWave(
       kind: HazardKind.movingHole,

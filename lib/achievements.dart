@@ -60,12 +60,7 @@ enum Achievement {
     1000000,
     1000,
   ),
-  boss6(
-    'Master of the sky',
-    'Outlast 6 bosses in one Infinite run.',
-    6,
-    1500,
-  ),
+  boss6('Master of the sky', 'Outlast 6 bosses in one Infinite run.', 6, 1500),
   stars30('Constellation', 'Earn 30 Classic stars.', 30, 200),
   stars60('Star atlas', 'Earn 60 Classic stars.', 60, 300),
   stars120('Galaxy maker', 'Earn 120 Classic stars.', 120, 500),
