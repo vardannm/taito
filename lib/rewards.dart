@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'infinite_difficulty.dart';
 
-/// Coins banked for the first successful completion of each Classic level.
+/// Total base coins available across all four stars of a Classic level.
 int classicLevelCoinPrize(int level) => const [
   100,
   200,
@@ -29,34 +29,39 @@ String formatRunTime(double seconds) {
 
 class LevelRecord {
   const LevelRecord({
+    this.bestPickupStars = 0,
     this.starMask = 0,
     this.bestScore = 0,
     this.bestTime,
     this.attempts = 0,
   });
-  final int starMask, bestScore, attempts;
+  final int starMask, bestScore, attempts, bestPickupStars;
   final double? bestTime;
   int get stars => starCount(starMask);
   static int starCount(int mask) =>
       (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1) + ((mask >> 3) & 1);
   LevelRecord withCollectedStar() => LevelRecord(
+    bestPickupStars: bestPickupStars,
     starMask: starMask | 8,
     bestScore: bestScore,
     bestTime: bestTime,
     attempts: attempts,
   );
   LevelRecord withRun({
+    int pickupStars = 0,
     required int mask,
     required int score,
     required double seconds,
     required bool won,
   }) => LevelRecord(
+    bestPickupStars: math.max(bestPickupStars, pickupStars),
     starMask: starMask | mask,
     bestScore: math.max(bestScore, score),
     bestTime: won ? math.min(bestTime ?? seconds, seconds) : bestTime,
     attempts: attempts + 1,
   );
   Map<String, Object?> toJson() => {
+    if (bestPickupStars > 0) 'pickupStars': bestPickupStars,
     'stars': starMask,
     'score': bestScore,
     'time': bestTime,
@@ -67,6 +72,7 @@ class LevelRecord {
         json[key] is num ? math.max(0, (json[key] as num).toInt()) : 0;
     final time = json['time'];
     return LevelRecord(
+      bestPickupStars: nonnegative('pickupStars').clamp(0, 3),
       starMask: nonnegative('stars') & 15,
       bestScore: nonnegative('score'),
       attempts: nonnegative('attempts'),

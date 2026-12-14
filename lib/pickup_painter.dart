@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'arena_canvas.dart';
+import 'infinite_progress.dart' show InfiniteTuning;
 
 /// Pickup faces: brass coins and distinct Infinite power-ups. Every one is
 /// built from flat fills and gradients — no blurs, no layers — so a screenful
@@ -149,6 +150,14 @@ void paintPickup(Canvas c, Offset p, PickupFace face, double glint) {
     c.actor(p, (surface) => paintPickup(surface, Offset.zero, face, glint));
     return;
   }
+  c.save();
+  c.translate(p.dx, p.dy);
+  c.scale(InfiniteTuning.pickupScale);
+  _paintPickupFace(c, Offset.zero, face, glint);
+  c.restore();
+}
+
+void _paintPickupFace(Canvas c, Offset p, PickupFace face, double glint) {
   final (light, mid, dark) = _faces[face]!;
   // The bolt keeps its own silhouette, with no coin-like setting.
   if (face != PickupFace.combo) {

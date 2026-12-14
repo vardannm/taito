@@ -1,6 +1,7 @@
 import 'game.dart';
 import 'hazards.dart';
 import 'spiders.dart';
+import 'classic_obstacles.dart';
 
 part 'classic_levels/level_01.dart';
 part 'classic_levels/level_02.dart';
@@ -82,6 +83,26 @@ part 'classic_levels/level_77.dart';
 part 'classic_levels/level_78.dart';
 part 'classic_levels/level_79.dart';
 part 'classic_levels/level_80.dart';
+part 'classic_levels/level_81.dart';
+part 'classic_levels/level_82.dart';
+part 'classic_levels/level_83.dart';
+part 'classic_levels/level_84.dart';
+part 'classic_levels/level_85.dart';
+part 'classic_levels/level_86.dart';
+part 'classic_levels/level_87.dart';
+part 'classic_levels/level_88.dart';
+part 'classic_levels/level_89.dart';
+part 'classic_levels/level_90.dart';
+part 'classic_levels/level_91.dart';
+part 'classic_levels/level_92.dart';
+part 'classic_levels/level_93.dart';
+part 'classic_levels/level_94.dart';
+part 'classic_levels/level_95.dart';
+part 'classic_levels/level_96.dart';
+part 'classic_levels/level_97.dart';
+part 'classic_levels/level_98.dart';
+part 'classic_levels/level_99.dart';
+part 'classic_levels/level_100.dart';
 
 /// A hand-editable Classic level; holes without a target number are traps.
 class ClassicLevelDefinition {
@@ -89,6 +110,8 @@ class ClassicLevelDefinition {
     required this.name,
     required this.holes,
     this.spiders = const [],
+    this.bumpers = const [],
+    this.gates = const [],
     this.hazards = const [],
     this.finaleTitle = '',
     this.finaleRule = '',
@@ -98,6 +121,8 @@ class ClassicLevelDefinition {
   final String name;
   final List<Hole> holes;
   final List<ClassicSpiderPlacement> spiders;
+  final List<ClassicBumper> bumpers;
+  final List<ClassicGate> gates;
   final List<ClassicHazardWave> hazards;
   final String finaleTitle, finaleRule;
   final double firstHazardAfter, hazardInterval;
@@ -250,4 +275,24 @@ const classicLevelDefinitions = [
   classicLevel78,
   classicLevel79,
   classicLevel80,
+  classicLevel81,
+  classicLevel82,
+  classicLevel83,
+  classicLevel84,
+  classicLevel85,
+  classicLevel86,
+  classicLevel87,
+  classicLevel88,
+  classicLevel89,
+  classicLevel90,
+  classicLevel91,
+  classicLevel92,
+  classicLevel93,
+  classicLevel94,
+  classicLevel95,
+  classicLevel96,
+  classicLevel97,
+  classicLevel98,
+  classicLevel99,
+  classicLevel100,
 ];

@@ -18,6 +18,7 @@ class ProgressBackup {
     'version': 1,
     'testEconomy': p.unlimitedCoins,
     'dailyPrizes': p.dailyPrizes.toJson(),
+    'paidLevelStars': p.paidLevelStars,
     'createdAt': DateTime.now().toUtc().toIso8601String(),
     'counts': [
       p.best,
@@ -234,6 +235,7 @@ class ProgressBackup {
         !p.ownedPlatforms.contains(PlatformStyle.classic) ||
         !p.isUnlocked(p.cabinet))
       invalid();
+    p.restorePaidLevelStars(d['paidLevelStars']);
     return p;
   }
 
@@ -270,6 +272,7 @@ class ProgressBackup {
       ..cabinet = source.cabinet
       ..selectedBall = source.selectedBall
       ..selectedPlatform = source.selectedPlatform;
+    target.restorePaidLevelStars(source.paidLevelStars);
     target.replaceClaimedAchievements(source.claimedAchievements);
     // Every saved field now comes from the backup, so it is safe to write
     // even if this session's own load had failed.

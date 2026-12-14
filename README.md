@@ -247,8 +247,8 @@ threat counts, safety checks and playtest checkpoints. Every movement center,
 radius, period, orientation and target assignment remains editable in its file
 or the developer builder.
 
-The 80 Classic layouts live in `lib/classic_levels/level_01.dart` through
-`lib/classic_levels/level_80.dart`. Each file contains the level name, hole coordinates, spider patrol centers,
+The 100 Classic layouts live in `lib/classic_levels/level_01.dart` through
+`lib/classic_levels/level_100.dart`. Each file contains the level name, hole coordinates, spider patrol centers,
 and laser/moving-hole spawn positions and timing. `lib/classic_levels.dart` registers them in saved-progress order;
 `lib/levels.dart` loads them and retains the shared gameplay rules and Daily generator.
 See `lib/classic_levels/README.md` for editing and audit instructions. Level IDs

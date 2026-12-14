@@ -13,7 +13,7 @@ void main() {
       for (var n = 1; n <= ClassicLevels.count; n++) {
         final level = ClassicLevels.definition(n);
         for (final target in level.holes.where((h) => h.target > 0)) {
-          final route = routeToTarget(level, target);
+          final route = routeToTarget(level, target, sideLaserRails: n > 30);
           expect(
             route,
             isNotNull,

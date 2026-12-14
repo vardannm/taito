@@ -217,7 +217,7 @@ void main() {
     () {
       for (var level = 1; level <= 50; level++) {
         final g = BalanceGame()..start(levelNumber: level);
-        final candidates = ClassicLevels.coinsFor(g.board, g.spiders);
+        final candidates = ClassicLevels.starsFor(g.board, g.spiders);
         expect(
           candidates.length,
           inInclusiveRange(0, 3),
@@ -225,7 +225,7 @@ void main() {
         );
         expect(
           candidates.map((c) => (c.x, c.y)),
-          ClassicLevels.coinsFor(g.board, g.spiders).map((c) => (c.x, c.y)),
+          ClassicLevels.starsFor(g.board, g.spiders).map((c) => (c.x, c.y)),
         );
         if (level <= 18) expect(candidates.length, greaterThanOrEqualTo(2));
         if (g.board.every((h) => h.target > 0)) expect(candidates, isEmpty);
@@ -263,30 +263,37 @@ void main() {
     },
   );
   test(
-    'fast swipes collect a coin once, retain controls, and cannot farm a reset',
+    'fast swipes collect a daily star once, retain controls, and cannot farm a reset',
     () {
       final g = BalanceGame()..start(gameMode: GameMode.daily);
       g.board.clear();
-      g.coins
+      g.dailyStars
         ..clear()
-        ..add(BrassCoin(180, 450));
+        ..add(LevelStar(180, 450));
       g.left = g.right = 500;
       g.grabPivot(0);
       g.grabPivot(1);
       g.dragPivot(0, -100);
       g.dragPivot(1, -100);
       g.step(1 / 120);
-      expect(g.coinsCollected, 1);
+      expect(g.dailyStarsCollected, 1);
       expect(g.score, 250);
-      expect(g.event, GameEvent.coin);
+      expect(g.event, GameEvent.star);
+      expect(g.coinsCollected, 0);
       expect(g.pivotTargets.every((p) => p != null), isTrue);
       g.resetBall();
       g.left = g.right = 457;
       g.step(1 / 120);
-      expect(g.coinsCollected, 1);
+      expect(g.dailyStarsCollected, 1);
       expect(g.score, 250);
+      final profile = PlayerProfile();
+      finish(g);
+      profile.recordResult(g);
+      final saved = profile.dailyRecord(g.dailyKey, g.controlMode);
+      expect(LevelRecord.fromJson(saved.toJson()).bestPickupStars, 1);
+      expect(profile.wallet, 0);
       g.start(gameMode: GameMode.daily);
-      expect(g.coins.every((c) => !c.collected), isTrue);
+      expect(g.dailyStars.every((c) => !c.collected), isTrue);
     },
   );
   test('a fatal hole stops collection behind it on the same swipe', () {
@@ -294,9 +301,9 @@ void main() {
     g.board
       ..clear()
       ..add(const Hole(180, 480));
-    g.coins
+    g.dailyStars
       ..clear()
-      ..add(BrassCoin(180, 450));
+      ..add(LevelStar(180, 450));
     g.left = g.right = 500;
     g.grabPivot(0);
     g.grabPivot(1);
@@ -304,7 +311,7 @@ void main() {
     g.dragPivot(1, -100);
     g.step(1 / 120);
     expect(g.phase, GamePhase.sinking);
-    expect(g.coinsCollected, 0);
+    expect(g.dailyStarsCollected, 0);
     expect(g.score, 0);
   });
   test('a live finale laser stops coin collection on a fast crossing', () {

@@ -1,6 +1,31 @@
 import 'dart:typed_data';
 import 'package:balance_arcade/classic_levels.dart';
 import 'package:balance_arcade/game.dart';
+import 'package:balance_arcade/infinite_progress.dart' show circleContact;
+
+/// A repeatable measure of the steering demanded by a board's layout.
+/// Use nominal hole positions and standard size so all chapters are comparable.
+int directApproachesWithTraps(ClassicLevelDefinition level) {
+  final traps = level.holes.where((h) => h.target == 0);
+  return level.holes
+      .where((t) => t.target > 0)
+      .where(
+        (t) => traps.any(
+          (h) =>
+              circleContact(
+                BalanceGame.width / 2,
+                BalanceGame.launchHeight - BalanceGame.ballRadius,
+                t.x,
+                t.y,
+                h.homeX,
+                h.homeY,
+                8.5,
+              ) !=
+              null,
+        ),
+      )
+      .length;
+}
 
 /// Conservative spatial check, not a human dexterity/difficulty estimate.
 /// Captures return to launch. Other numbered holes remain obstacles, and
@@ -10,6 +35,8 @@ List<(double, double)>? routeToTarget(
   Hole target, {
   double holeClearance = 16,
   double Function(Hole hole)? clearanceForHole,
+  bool gatesClosed = false,
+  bool sideLaserRails = false,
 }) {
   const columns = 77, rows = 124, step = 4.0;
   const start =
@@ -18,6 +45,12 @@ List<(double, double)>? routeToTarget(
   final blocked = Uint8List(columns * rows);
   for (var cell = 0; cell < blocked.length; cell++) {
     final x = 28 + cell % columns * step, y = 24 + cell ~/ columns * step;
+    if (sideLaserRails &&
+        (x <= BalanceGame.sideLaserContactX ||
+            x >= BalanceGame.width - BalanceGame.sideLaserContactX)) {
+      blocked[cell] = 1;
+      continue;
+    }
     for (final h in level.holes) {
       if (identical(h, target)) continue;
       final dx = x - h.x, dy = y - h.y;
@@ -26,6 +59,10 @@ List<(double, double)>? routeToTarget(
         blocked[cell] = 1;
         break;
       }
+    }
+    if (level.bumpers.any((b) => b.contains(x, y, 12)) ||
+        gatesClosed && level.gates.any((g) => g.contains(x, y, 12))) {
+      blocked[cell] = 1;
     }
     if (blocked[cell] != 0) continue;
     for (final s in level.spiders) {

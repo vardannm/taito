@@ -24,7 +24,7 @@ void main() {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final p = PlayerProfile()
+        final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc())
           ..tutorialSeen = true
           ..sound = false
           ..music = false;
@@ -71,7 +71,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 1.8;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      final p = PlayerProfile()
+      final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc())
         ..tutorialSeen = true
         ..sound = false
         ..music = false;
@@ -106,7 +106,7 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = 1.8;
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        final p = PlayerProfile();
+        final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
         p.dailyPrizes.claimed = 4;
         p.dailyPrizes.lastClaim = DateTime.now().toUtc().subtract(
           const Duration(days: 1),
@@ -159,14 +159,16 @@ void main() {
   test(
     'claims survive restart, reject repeated taps and clock rollback',
     () async {
-      final p = PlayerProfile();
+      final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
       final date = DateTime.utc(2026, 9, 25, 23, 59);
       final claims = await Future.wait([
         p.claimDailyPrize(now: date),
         p.claimDailyPrize(now: date),
       ]);
       expect(claims, ['10 coins', null]);
-      final restored = PlayerProfile();
+      final restored = PlayerProfile(
+        rewardTime: () async => DateTime.now().toUtc(),
+      );
       await restored.load();
       expect(restored.wallet, 10);
       expect(await restored.claimDailyPrize(now: date), isNull);
@@ -190,7 +192,7 @@ void main() {
     'daily count continues past day five and keeps progress across missed days',
     () async {
       for (final platform in [false, true]) {
-        final p = PlayerProfile();
+        final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
         for (var i = 0; i < 4; i++) {
           await p.claimDailyPrize(now: DateTime.utc(2026, 9, 1 + i * 2));
         }
@@ -223,7 +225,8 @@ void main() {
   test(
     'owned gear is skipped and completed collection receives coins',
     () async {
-      final p = PlayerProfile()..ownedBalls.add(BallCosmetic.coral);
+      final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc())
+        ..ownedBalls.add(BallCosmetic.coral);
       expect(p.prizeBall, BallCosmetic.circuit);
       p.ownedBalls.addAll(BallCosmetic.values);
       p.ownedPlatforms.addAll(PlatformStyle.values);
@@ -237,7 +240,7 @@ void main() {
   test(
     'day ten awards gear and day eleven returns to the coin reward',
     () async {
-      final p = PlayerProfile();
+      final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
       for (var day = 1; day <= 10; day++) {
         await p.claimDailyPrize(
           now: DateTime.utc(2026, 9, day),
@@ -262,11 +265,13 @@ void main() {
   test('saved day counts keep increasing after reload and backup', () async {
     for (final count in [5, 9, 10, 24, 99, 1000]) {
       final date = DateTime.utc(2026, 9, 25);
-      final p = PlayerProfile();
+      final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
       p.dailyPrizes.claimed = count;
       p.dailyPrizes.lastClaim = date;
       await p.saveEconomy();
-      final restored = PlayerProfile();
+      final restored = PlayerProfile(
+        rewardTime: () async => DateTime.now().toUtc(),
+      );
       await restored.load();
       expect(restored.dailyPrizes.nextDay, count + 1);
       expect(restored.dailyPrizes.displayedDay(date), count);
@@ -278,7 +283,9 @@ void main() {
         ProgressBackup.encode(restored),
         testEconomy: false,
       );
-      final target = PlayerProfile();
+      final target = PlayerProfile(
+        rewardTime: () async => DateTime.now().toUtc(),
+      );
       await ProgressBackup.restore(target, decoded);
       expect(target.dailyPrizes.nextDay, count + 1);
       expect(await target.claimDailyPrize(now: date), isNull);
@@ -291,7 +298,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(360, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      final p = PlayerProfile();
+      final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
       p.dailyPrizes.claimed = count;
       p.dailyPrizes.lastClaim = DateTime.now().toUtc().subtract(
         const Duration(days: 1),
@@ -301,6 +308,7 @@ void main() {
           home: Scaffold(body: DailyPrizeSheet(profile: p)),
         ),
       );
+      await tester.pumpAndSettle();
       final start =
           count ~/ DailyPrizes.rewardInterval * DailyPrizes.rewardInterval + 1;
       for (var day = start; day < start + DailyPrizes.rewardInterval; day++) {
@@ -329,14 +337,16 @@ void main() {
   }
 
   test('backup restores prize progress with the wallet', () async {
-    final p = PlayerProfile();
+    final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
     final date = DateTime.utc(2026, 9, 25);
     await p.claimDailyPrize(now: date);
     final decoded = ProgressBackup.decode(
       ProgressBackup.encode(p),
       testEconomy: false,
     );
-    final target = PlayerProfile();
+    final target = PlayerProfile(
+      rewardTime: () async => DateTime.now().toUtc(),
+    );
     await ProgressBackup.restore(target, decoded);
     expect(target.wallet, 10);
     expect(await target.claimDailyPrize(now: date), isNull);
@@ -348,12 +358,13 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final p = PlayerProfile();
+    final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: DailyPrizeSheet(profile: p)),
       ),
     );
+    await tester.pumpAndSettle();
     for (var day = 1; day <= 5; day++) {
       expect(find.text('Day $day'), findsOneWidget);
     }

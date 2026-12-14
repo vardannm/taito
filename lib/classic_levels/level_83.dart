@@ -1,0 +1,80 @@
+part of '../classic_levels.dart';
+
+const classicLevel83 = ClassicLevelDefinition(
+  name: "Four leaf clover",
+  holes: [
+    Hole(180, 440, target: 1),
+    Hole(275, 317, target: 2),
+    Hole(288, 407, target: 3),
+    Hole(68, 210, target: 4),
+    Hole(93, 359, target: 5),
+    Hole(180, 264, target: 6),
+    Hole(89, 117, target: 7),
+    Hole(291, 197, target: 8),
+    Hole(165, 66, target: 9),
+    Hole(
+      267,
+      84,
+      target: 10,
+      motion: HoleMotion(
+        path: HazardMotion.horizontal,
+        radiusX: 13,
+        period: 5.8,
+      ),
+    ),
+    Hole(75, 405),
+    Hole(310, 355),
+    Hole(50, 300),
+    Hole(315, 252),
+    Hole(93, 70),
+    Hole(218, 115),
+    Hole(147, 110),
+    Hole(235, 430),
+    // Four leaf clover banks.
+    Hole(145, 432),
+    Hole(116, 429),
+    Hole(
+      127,
+      327,
+      pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.7, phase: 0.24),
+    ),
+    Hole(234, 329),
+    Hole(48, 264),
+    Hole(
+      121,
+      204,
+      pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.7, phase: 5.22),
+    ),
+    Hole(
+      145,
+      217,
+      pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.7, phase: 5.63),
+    ),
+    Hole(
+      217,
+      219,
+      pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.7, phase: 0.21),
+    ),
+    Hole(
+      107,
+      179,
+      pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.7, phase: 4.81),
+    ),
+    Hole(120, 109),
+    Hole(263, 137),
+    Hole(257, 167),
+    Hole(134, 54),
+    Hole(217, 59),
+    Hole(176, 408),
+    Hole(236, 396),
+  ],
+  bumpers: [
+    ClassicBumper(180, 343, radius: 18),
+    ClassicBumper(111, 265, radius: 18),
+    ClassicBumper(247, 264, radius: 18),
+    ClassicBumper(180, 182, radius: 18),
+  ],
+  finaleTitle: "Four leaf clover",
+  finaleRule:
+      "Enter each leaf diagonally. The breathing holes guard the narrow cuts back into the centre.",
+);

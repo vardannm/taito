@@ -1,6 +1,6 @@
 # Classic levels
 
-Each level has its own file, from `level_01.dart` through `level_80.dart`.
+Each level has its own file, from `level_01.dart` through `level_100.dart`.
 Edit that file's `name`, `holes`, `spiders`, and `hazards` to change the level.
 
 ```dart

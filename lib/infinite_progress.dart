@@ -30,6 +30,7 @@ abstract final class InfiniteTuning {
           (baseTopSpeed - startSpeed) * InfiniteDifficulty.speedGrowth +
           paceSpeedBonus * (maxPace - 1) * InfiniteDifficulty.paceGrowth) *
       .85;
+  static const pickupScale = 1.10;
   static const coinSpacing = 85.0, coinSpacingJitter = 65.0;
   static const visualIntensity = 1.0, maxParticles = 42;
   static const maxLives = 3, maxPace = 5, maxCombo = 10;

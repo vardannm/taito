@@ -10,7 +10,7 @@ abstract final class InfiniteDifficulty {
 
   // Fixed distance between recurring pickups, in displayed metres (must be > 0).
   // First pickup positions are configured separately in InfiniteTuning.
-  static const magnetSpacingMetres = 2000.0;
+  static const magnetSpacingMetres = 2000.0 / 1.35;
   static const shieldSpacingMetres = 3500.0;
 
   // Active duration after collecting a pickup, in seconds (must be > 0).

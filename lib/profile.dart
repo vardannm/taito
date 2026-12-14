@@ -19,6 +19,7 @@ import 'levels.dart';
 import 'rewards.dart';
 import 'onboarding.dart';
 import 'daily_prizes.dart';
+import 'reward_clock.dart';
 import 'achievements.dart';
 import 'survival_upgrades.dart';
 import 'infinite_progress.dart';
@@ -26,6 +27,7 @@ import 'infinite_progress.dart';
 class PlayerProfile {
   PlayerProfile({
     this.unlimitedCoins = false,
+    this.rewardTime = fetchRewardTime,
     this.temporaryLevelAccess =
         !kReleaseMode &&
         const bool.fromEnvironment(
@@ -35,6 +37,41 @@ class PlayerProfile {
   });
 
   final bool unlimitedCoins;
+  final Future<DateTime> Function() rewardTime;
+  DateTime? _verifiedRewardTime;
+  final Stopwatch _rewardElapsed = Stopwatch();
+  bool rewardTimeUnavailable = false;
+  bool _claimingDailyPrize = false;
+
+  DateTime get dailyRewardNow =>
+      _verifiedRewardTime?.add(_rewardElapsed.elapsed) ??
+      dailyPrizes.lastClaim ??
+      DateTime.utc(1970);
+  bool get hasVerifiedRewardTime => _verifiedRewardTime != null;
+  bool get dailyPrizeAvailable =>
+      hasVerifiedRewardTime && dailyPrizes.canClaim(dailyRewardNow);
+
+  Future<DateTime?> refreshRewardTime() async {
+    try {
+      final date = (await rewardTime()).toUtc();
+      _verifiedRewardTime = date;
+      _rewardElapsed
+        ..reset()
+        ..start();
+      rewardTimeUnavailable = false;
+      // Repair future dates saved by older versions without granting another
+      // prize today or resetting the player's accumulated reward count.
+      final today = DailyChallenge.day(date);
+      if (dailyPrizes.lastClaim?.isAfter(today) ?? false) {
+        dailyPrizes.lastClaim = today;
+        await saveEconomy();
+      }
+      return date;
+    } catch (_) {
+      rewardTimeUnavailable = true;
+      return null;
+    }
+  }
 
   /// Receives economy and progress events for analytics; null in tests.
   void Function(String name, Map<String, Object> parameters)? onAnalyticsEvent;
@@ -313,43 +350,50 @@ class PlayerProfile {
     DateTime? now,
     bool platform = false,
   }) async {
-    final date = now ?? DateTime.now();
-    if (!dailyPrizes.canClaim(date)) return null;
-    final day = dailyPrizes.nextDay;
-    final String reward;
-    var coinsPaid = 0;
-    var rewardType = 'coins';
-    if (!DailyPrizes.isGearDay(day)) {
-      coinsPaid = DailyPrizes.coinReward(day);
-      wallet += coinsPaid;
-      reward = '$coinsPaid coins';
-    } else {
-      final ball = prizeBall;
-      final rail = prizePlatform;
-      if (rail != null && (platform || ball == null)) {
-        ownedPlatforms.add(rail);
-        reward = '${rail.label} platform';
-        rewardType = 'platform';
-      } else if (ball != null) {
-        ownedBalls.add(ball);
-        reward = '${ball.label} ball';
-        rewardType = 'ball';
-      } else {
-        coinsPaid = 100;
+    if (_claimingDailyPrize) return null;
+    _claimingDailyPrize = true;
+    try {
+      // Explicit dates are used by deterministic tests only, never release builds.
+      final date = (!kReleaseMode ? now : null) ?? await refreshRewardTime();
+      if (date == null || !dailyPrizes.canClaim(date)) return null;
+      final day = dailyPrizes.nextDay;
+      final String reward;
+      var coinsPaid = 0;
+      var rewardType = 'coins';
+      if (!DailyPrizes.isGearDay(day)) {
+        coinsPaid = DailyPrizes.coinReward(day);
         wallet += coinsPaid;
-        reward = '100 coins';
+        reward = '$coinsPaid coins';
+      } else {
+        final ball = prizeBall;
+        final rail = prizePlatform;
+        if (rail != null && (platform || ball == null)) {
+          ownedPlatforms.add(rail);
+          reward = '${rail.label} platform';
+          rewardType = 'platform';
+        } else if (ball != null) {
+          ownedBalls.add(ball);
+          reward = '${ball.label} ball';
+          rewardType = 'ball';
+        } else {
+          coinsPaid = 100;
+          wallet += coinsPaid;
+          reward = '100 coins';
+        }
       }
+      onAnalyticsEvent?.call('daily_prize_claimed', {
+        'day': day,
+        'reward_type': rewardType,
+      });
+      _earned(coinsPaid, 'daily_prize');
+      // Update before awaiting storage so rapid taps cannot claim twice.
+      dailyPrizes.claimed++;
+      dailyPrizes.lastClaim = DailyChallenge.day(date);
+      await saveEconomy();
+      return reward;
+    } finally {
+      _claimingDailyPrize = false;
     }
-    onAnalyticsEvent?.call('daily_prize_claimed', {
-      'day': day,
-      'reward_type': rewardType,
-    });
-    _earned(coinsPaid, 'daily_prize');
-    // Update before awaiting storage so rapid taps cannot claim twice.
-    dailyPrizes.claimed++;
-    dailyPrizes.lastClaim = DailyChallenge.day(date);
-    await saveEconomy();
-    return reward;
   }
 
   BallCosmetic selectedBall = BallCosmetic.steel;
@@ -380,9 +424,25 @@ class PlayerProfile {
 
   /// Called only after the ad reward is earned and the ad has closed.
   /// The collected-coin ledger stays unchanged, so banking cannot pay again.
+  bool canDoubleLevelCoins(BalanceGame game) =>
+      earnedLevelCoinPrize(game) &&
+      game.mode == GameMode.classic &&
+      game.won &&
+      game.finished &&
+      !infiniteCoinsDoubled(game);
+
+  bool doubleRunCoins(BalanceGame game) {
+    if (!canDoubleLevelCoins(game)) return doubleInfiniteCoins(game);
+    return _creditCoinDouble(game);
+  }
+
   bool doubleInfiniteCoins(BalanceGame game) {
     if (!canDoubleInfiniteCoins(game)) return false;
     bankCoins(game);
+    return _creditCoinDouble(game);
+  }
+
+  bool _creditCoinDouble(BalanceGame game) {
     _doubledCoinRuns[game] = game.runSerial;
     wallet += game.coinsCollected;
     _earned(game.coinsCollected, 'ad_double');
@@ -432,6 +492,7 @@ class PlayerProfile {
     // Snapshot and serialize wallet transactions; an older save cannot undo a purchase.
     final data = jsonEncode({
       'wallet': wallet,
+      'paidLevelStars': paidLevelStars,
       'survivalUpgrades': survivalUpgrades.map(
         (upgrade, level) => MapEntry(upgrade.name, level),
       ),
@@ -462,6 +523,7 @@ class PlayerProfile {
     try {
       final data = jsonDecode(raw);
       if (data is! Map<String, dynamic>) return;
+      restorePaidLevelStars(data['paidLevelStars']);
       final upgrades = data['survivalUpgrades'];
       if (upgrades is Map) {
         for (final upgrade in SurvivalUpgrade.values) {
@@ -544,8 +606,6 @@ class PlayerProfile {
   ControlMode _controlMode = ControlMode.twoFinger;
   bool haloJoystick = false;
 
-  /// Menu color theme being trialled, by `UiTheme` name.
-  String uiTheme = 'deepTeal';
   bool _oneFingerPadAvailable = true;
   bool get oneFingerPadAvailable => _oneFingerPadAvailable;
   bool _needsInitialControlDefault = false;
@@ -715,6 +775,34 @@ class PlayerProfile {
     return save();
   }
 
+  static const shopAdCoins = 300;
+  Future<void> creditShopAd() {
+    wallet += shopAdCoins;
+    _earned(shopAdCoins, 'shop_ad');
+    return saveEconomy();
+  }
+
+  // Store the paid tier with the wallet so a retry cannot repeat a payment.
+  final _paidStars = <int, int>{};
+  Map<String, int> get paidLevelStars =>
+      _paidStars.map((k, v) => MapEntry('$k', v));
+  void restorePaidLevelStars(Object? data) {
+    _paidStars.clear();
+    if (data is Map) {
+      for (var level = 1; level <= ClassicLevels.count; level++) {
+        final count = data['$level'];
+        if (count is int && count > 0 && count <= 4) _paidStars[level] = count;
+      }
+    } else {
+      for (var level = 1; level <= ClassicLevels.count; level++) {
+        if (hasCompletedLevel(level)) _paidStars[level] = 4;
+      }
+    }
+  }
+
+  int remainingLevelPrize(int level) =>
+      classicLevelCoinPrize(level) * (4 - (_paidStars[level] ?? 0)) ~/ 4;
+
   final _levelPrizeRuns = Expando<int>();
 
   bool earnedLevelCoinPrize(BalanceGame game) =>
@@ -743,11 +831,17 @@ class PlayerProfile {
         _recordedRuns[game] == game.runSerial)
       return false;
     _recordedRuns[game] = game.runSerial;
-    if (game.mode == GameMode.classic &&
-        game.won &&
-        !hasCompletedLevel(game.level)) {
+    final stars = LevelRecord.starCount(
+      game.earnedStarMask |
+          (game.mode == GameMode.classic && hasCollectedLevelStar(game.level)
+              ? 8
+              : 0),
+    );
+    final paid = _paidStars[game.level] ?? 0;
+    if (game.mode == GameMode.classic && game.won && stars > paid) {
       _levelPrizeRuns[game] = game.runSerial;
-      final prize = classicLevelCoinPrize(game.level);
+      _paidStars[game.level] = stars;
+      final prize = classicLevelCoinPrize(game.level) * (stars - paid) ~/ 4;
       game.coinsCollected += prize;
       wallet += prize;
       unawaited(saveEconomy());
@@ -771,6 +865,7 @@ class PlayerProfile {
         : recordKey(game.level, game.controlMode);
     final previous = records[key] ?? const LevelRecord();
     records[key] = previous.withRun(
+      pickupStars: game.dailyStarsCollected,
       mask: game.earnedStarMask,
       score: game.mode == GameMode.classic ? 0 : game.score,
       seconds: game.elapsed,
@@ -876,7 +971,6 @@ class PlayerProfile {
       soundVolume = savedSound.isFinite ? savedSound.clamp(0.0, 1.0) : 1;
       musicVolume = savedMusic.isFinite ? savedMusic.clamp(0.0, 1.0) : 1;
       haptics = await storage.getBool('gilt.haptics') ?? true;
-      uiTheme = await storage.getString('gilt.uiTheme') ?? uiTheme;
       _loadRecords(await storage.getString('gilt.mastery.v1'));
       final legacyMaze = await storage.getString('gilt.maze.v1');
       _loadEconomy(await storage.getString(_economyKey));
@@ -934,7 +1028,6 @@ class PlayerProfile {
       await storage.setDouble('gilt.soundVolume', soundVolume);
       await storage.setDouble('gilt.musicVolume', musicVolume);
       await storage.setBool('gilt.haptics', haptics);
-      await storage.setString('gilt.uiTheme', uiTheme);
       await storage.setBool(
         'gilt.oneFinger',
         _controlMode == ControlMode.oneFinger,
@@ -1033,7 +1126,11 @@ class GameFeedback {
       if (event == GameEvent.miss) {
         HapticFeedback.heavyImpact();
       } else {
-        HapticFeedback.mediumImpact();
+        if (event == GameEvent.bumper) {
+          HapticFeedback.lightImpact();
+        } else {
+          HapticFeedback.mediumImpact();
+        }
       }
     }
     if (profile.effectiveSoundVolume <= 0) return;
@@ -1057,6 +1154,7 @@ class GameFeedback {
       final baseVolume = switch (event) {
         GameEvent.coin => .025,
         GameEvent.merge => .16,
+        GameEvent.bumper => .12,
         // The Infinite heart cue peaks about twice as loud as miss.wav.
         GameEvent.miss when infiniteHeart => .14,
         GameEvent.miss => .28,
@@ -1070,7 +1168,9 @@ class GameFeedback {
         GameEvent.complete when levelWin => .4,
         _ => .55,
       };
-      final sound = infiniteHeart
+      final sound = event == GameEvent.bumper
+          ? 'ui_select'
+          : infiniteHeart
           ? 'infinite_heart_loss'
           : levelTarget
           ? 'level_target'

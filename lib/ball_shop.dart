@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ball_cosmetics.dart';
+import 'rewarded_revive_ads.dart';
 import 'ball_world.dart';
 import 'coin_store.dart';
 import 'menu_design.dart';
@@ -15,10 +16,12 @@ class BallShop extends StatefulWidget {
   const BallShop({
     super.key,
     required this.profile,
+    this.shopAd,
     this.onTutorialChanged,
     this.onSkipTutorial,
   });
   final VoidCallback? onTutorialChanged, onSkipTutorial;
+  final Future<ReviveAdResult> Function()? shopAd;
   final PlayerProfile profile;
   @override
   State<BallShop> createState() => _BallShopState();
@@ -26,6 +29,32 @@ class BallShop extends StatefulWidget {
 
 class _BallShopState extends State<BallShop>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  bool adLoading = false;
+  String? adStatus;
+  Future<void> watchShopAd() async {
+    if (adLoading || widget.shopAd == null) return;
+    setState(() {
+      adLoading = true;
+      adStatus = null;
+    });
+    ReviveAdResult result;
+    try {
+      result = await widget.shopAd!();
+    } catch (_) {
+      result = ReviveAdResult.unavailable;
+    }
+    if (!mounted) return;
+    setState(() {
+      adLoading = false;
+      adStatus = switch (result) {
+        ReviveAdResult.earned => '+${PlayerProfile.shopAdCoins} coins added',
+        ReviveAdResult.dismissed => 'Finish the ad to earn coins.',
+        ReviveAdResult.unavailable =>
+          'No ad available right now. Try again later.',
+      };
+    });
+  }
+
   late int ballIndex, platformIndex;
   late final PageController balls, platforms;
   final exampleKey = GlobalKey();
@@ -288,6 +317,19 @@ class _BallShopState extends State<BallShop>
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            if (widget.shopAd != null && !guiding) ...[
+                              OutlinedButton.icon(
+                                onPressed: adLoading ? null : watchShopAd,
+                                icon: const Icon(Icons.ondemand_video),
+                                label: Text(
+                                  adLoading
+                                      ? 'Loading ad…'
+                                      : 'Watch ad · +${PlayerProfile.shopAdCoins} coins',
+                                ),
+                              ),
+                              if (adStatus != null)
+                                Text(adStatus!, textAlign: TextAlign.center),
+                            ],
                             if (!widget.profile.available)
                               Padding(
                                 padding: EdgeInsets.only(bottom: 12),

@@ -2,6 +2,7 @@ import 'ball_painter.dart';
 import 'ball_world.dart';
 import 'platform_painter.dart';
 import 'infinite_painter.dart';
+import 'infinite_progress.dart' show InfiniteTuning;
 import 'merge_widgets.dart';
 import 'merge.dart';
 import 'dart:math' as math;
@@ -11,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'game.dart';
 import 'hazards.dart';
 import 'hazard_painter.dart';
+import 'classic_obstacle_painter.dart';
 import 'spider_painter.dart';
 import 'porcupine_painter.dart';
 import 'snake_painter.dart';
@@ -696,20 +698,22 @@ class BoardPainter extends CustomPainter {
       }
     }
     final levelStar = game.levelStar;
-    if (levelStar != null && !levelStar.collected) {
+    for (final star in [if (levelStar != null) levelStar, ...game.dailyStars]) {
+      if (star.collected) continue;
       paintLevelStar(
         canvas,
-        Offset(levelStar.x, game.screenY(levelStar.y)),
+        Offset(star.x, game.screenY(star.y)),
         reducedMotion ? .5 : (math.sin(game.clock * 2.4) + 1) / 2,
       );
     }
-    if (levelStar != null && game.lastStarAge < 1.2) {
+    final picked = game.lastPickedStar;
+    if (picked != null && game.lastStarAge < 1.2) {
       text(
         canvas,
         '+1 STAR',
         Offset(
-          levelStar.x,
-          game.screenY(levelStar.y) -
+          picked.x,
+          game.screenY(picked.y) -
               18 -
               (reducedMotion ? 0 : game.lastStarAge * 18),
         ),
@@ -724,7 +728,7 @@ class BoardPainter extends CustomPainter {
       paintBrassCoin(
         canvas,
         p,
-        6.6,
+        game.infinite ? 6.6 * InfiniteTuning.pickupScale : 6.6,
         reducedMotion ? 1 : math.cos(game.clock * 1.9 + coin.x * .12),
       );
     }
@@ -747,6 +751,7 @@ class BoardPainter extends CustomPainter {
             : ink,
       );
     }
+    paintClassicObstacles(canvas, game, reducedMotion, text);
     paintInfiniteItems(canvas, game, reducedMotion);
     paintMazeGates(canvas, game, reducedMotion);
     paintSpecialHazards(canvas, game, reducedMotion);

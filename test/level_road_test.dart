@@ -49,8 +49,8 @@ void main() {
     (0, 4),
     (18, 13),
     (60, 34),
-    (156, 80),
-    (240, 80),
+    (156, 82),
+    (240, 100),
   ]) {
     testWidgets(
       'road keeps previous levels and at most three ahead at $stars stars',

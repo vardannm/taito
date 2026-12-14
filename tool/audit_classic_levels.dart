@@ -31,7 +31,24 @@ void main(List<String> args) {
 }
 
 Map<String, Object> _json(int number, ClassicLevelDefinition level) => {
-  'version': 1,
+  'version': 2,
+  'bumpers': [
+    for (final b in level.bumpers)
+      {'x': b.x, 'y': b.y, 'radius': b.radius, 'kick': b.kick},
+  ],
+  'gates': [
+    for (final g in level.gates)
+      {
+        'x': g.x,
+        'y': g.y,
+        'length': g.length,
+        'vertical': g.vertical,
+        'period': g.period,
+        'openSeconds': g.openSeconds,
+        'phase': g.phase,
+        'warningSeconds': g.warningSeconds,
+      },
+  ],
   'number': number,
   'name': level.name,
   'holes': [
@@ -69,10 +86,10 @@ Map<String, Object> _json(int number, ClassicLevelDefinition level) => {
   'finaleRule': level.finaleRule,
   'firstHazardAfter': level.firstHazardAfter,
   'hazardInterval': level.hazardInterval,
-  'review': _review(level),
+  'review': _review(number, level),
 };
 
-Map<String, Object> _review(ClassicLevelDefinition level) {
+Map<String, Object> _review(int number, ClassicLevelDefinition level) {
   final targets = level.holes.where((h) => h.target > 0).toList();
   final traps = level.holes.where((h) => h.target == 0).toList();
   var clearance = double.infinity, longestDetour = 1.0;
@@ -86,7 +103,7 @@ Map<String, Object> _review(ClassicLevelDefinition level) {
         ),
       );
     }
-    final route = routeToTarget(level, target);
+    final route = routeToTarget(level, target, sideLaserRails: number > 30);
     if (route == null) {
       unreachable.add(target.target);
       continue;
@@ -102,6 +119,7 @@ Map<String, Object> _review(ClassicLevelDefinition level) {
   }
   return {
     'traps': traps.length,
+    'straightApproachesWithTraps': directApproachesWithTraps(level),
     'spiders': level.spiders.length,
     'waveTypes': level.hazards.length,
     'minimumTargetTrapClearance': clearance.isFinite ? clearance : 0,

@@ -229,7 +229,7 @@ class MasteryResult extends StatelessWidget {
         '${formatRunTime(game.elapsed)} active time' +
             (game.mode == GameMode.classic
                 ? ''
-                : '  ·  ${game.coinsCollected}/${game.coins.length} coins'),
+                : '  ·  ${game.dailyStarsCollected}/${game.dailyStars.length} pickup stars'),
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 12, color: cream),
       ),
@@ -305,7 +305,7 @@ class DailyCard extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Ten targets. Three balls. Same layout on every retry. A new board arrives at midnight UTC.',
+                'Ten targets. Three balls. Collect bonus stars for 250 points each. Same layout on every retry. A new board arrives at midnight UTC.',
                 style: TextStyle(color: menuMuted, height: 1.5),
               ),
               const SizedBox(height: 12),
@@ -320,7 +320,7 @@ class DailyCard extends StatelessWidget {
                 style: const TextStyle(fontSize: 13),
               ),
               Text(
-                '${profile.controlMode.label} records on this device',
+                'Best pickup stars: ${record.bestPickupStars}/${preview.dailyStars.length} · ${profile.controlMode.label}',
                 style: TextStyle(fontSize: 11, color: menuMuted),
               ),
               const SizedBox(height: 18),
@@ -462,7 +462,11 @@ class FinaleBriefing extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                ClassicLevels.definition(game.level).finaleTitle.isEmpty
+                game.bumpers.isNotEmpty || game.gates.isNotEmpty
+                    ? game.level == 100
+                          ? 'CAMPAIGN FINALE'
+                          : ClassicLevels.names[game.level - 1].toUpperCase()
+                    : ClassicLevels.definition(game.level).finaleTitle.isEmpty
                     ? 'NEW HAZARD'
                     : 'FINALE',
                 style: const TextStyle(

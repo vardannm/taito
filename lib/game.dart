@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'hazards.dart';
+import 'classic_obstacles.dart';
 import 'maze_gates.dart';
 import 'levels.dart';
 import 'spiders.dart';
@@ -147,7 +148,7 @@ class HoleMotion {
 
 enum GamePhase { playing, sinking, returning, over }
 
-enum GameEvent { target, miss, complete, coin, merge, star, life }
+enum GameEvent { target, miss, complete, coin, merge, star, life, bumper }
 
 // Preserve mode identifiers for saved data and analytics. The displayed name
 // of merge2048 is Number Merge.
@@ -290,6 +291,9 @@ class BalanceGame {
           ClassicLevels.definition(level).hazards.isNotEmpty);
   String get finaleTitle => finale ? ClassicLevels.finaleTitle(level) : '';
   final coins = <BrassCoin>[];
+  final dailyStars = <LevelStar>[];
+  int get dailyStarsCollected => dailyStars.where((s) => s.collected).length;
+  LevelStar? lastPickedStar;
   LevelStar? levelStar;
   bool levelStarAlreadyOwned = false;
   bool get levelStarCollected => levelStar?.collected ?? false;
@@ -313,6 +317,87 @@ class BalanceGame {
             (misses == 0 ? 2 : 0) |
             (elapsed <= targetTime ? 4 : 0);
   InfiniteSection get section => sectionAt(maxHeight / 10);
+
+  List<ClassicBumper> get bumpers => mode == GameMode.classic
+      ? ClassicLevels.definition(level).bumpers
+      : const [];
+  List<ClassicGate> get gates => mode == GameMode.classic
+      ? ClassicLevels.definition(level).gates
+      : const [];
+  final _heldOpenGates = <ClassicGate>{};
+  final _bumperReadyAt = <ClassicBumper, double>{};
+  double lastBumperAt = -99, lastBumperX = 0, lastBumperY = 0;
+  bool gateOpen(ClassicGate gate) =>
+      gate.openAt(holeTime) || _heldOpenGates.contains(gate);
+
+  void _advanceClassicObstacles(double before) {
+    for (final gate in gates) {
+      final occupied = gate.contains(
+        ballX,
+        ballY,
+        ballRadius + 2,
+        stretch: arenaStretch,
+      );
+      if (!gate.openAt(holeTime) &&
+          gate.openAt(before) &&
+          occupied &&
+          phase == GamePhase.playing) {
+        _heldOpenGates.add(gate);
+      }
+      if (!occupied || gate.openAt(holeTime)) _heldOpenGates.remove(gate);
+    }
+  }
+
+  void _resolveClassicObstacles(double ax, double ay) {
+    if (mode != GameMode.classic || (bumpers.isEmpty && gates.isEmpty)) return;
+    SolidContact? first;
+    ClassicBumper? cushion;
+    for (final bumper in bumpers) {
+      final hit = bumper.contact(ax, ay, ballX, ballY, stretch: arenaStretch);
+      if (hit != null && (first == null || hit.fraction < first.fraction)) {
+        first = hit;
+        cushion = bumper;
+      }
+    }
+    for (final gate in gates) {
+      if (gateOpen(gate)) continue;
+      final hit = gate.contact(ax, ay, ballX, ballY, stretch: arenaStretch);
+      if (hit != null && (first == null || hit.fraction < first.fraction)) {
+        first = hit;
+        cushion = null;
+      }
+    }
+    if (first == null) return;
+    // Allow motion parallel to a flat shutter while the player lifts into it.
+    final flatGate = cushion == null;
+    final settleY = flatGate && first.ny == 0
+        ? first.y + (ballY - first.y).clamp(-3.0, 3.0)
+        : first.y;
+    if (!flatGate || first.nx != 0) ballX = first.x;
+    // Keep the ball on the platform. Only the attempted lift is stopped;
+    // players can still tilt and steer around a closed shutter or cushion.
+    final lift = settleY - ballY;
+    left += lift;
+    right += lift;
+    if (cushion != null && clock >= (_bumperReadyAt[cushion] ?? -1)) {
+      var direction = first.nx;
+      if (direction.abs() < .25) {
+        direction = velocity.abs() > 1
+            ? velocity.sign
+            : (cushion.x <= 180 ? 1 : -1);
+      }
+      velocity =
+          direction.sign *
+          math.max(cushion.kick / arenaStretch, velocity.abs() * .65);
+      _bumperReadyAt[cushion] = clock + .35;
+      lastBumperAt = clock;
+      lastBumperX = cushion.x;
+      lastBumperY = cushion.y;
+      event = GameEvent.bumper;
+    } else if (first.nx.abs() > .1 && velocity * first.nx < 0) {
+      velocity = 0;
+    }
+  }
 
   final spiders = <BoardSpider>[];
   bool caughtBySpider = false;
@@ -1160,6 +1245,9 @@ class BalanceGame {
         : 3;
     _finaleSequence = 0;
     holeTime = 0;
+    _heldOpenGates.clear();
+    _bumperReadyAt.clear();
+    lastBumperAt = -99;
     _sinkingHole = null;
     _classicBoard = infinite || merging
         ? []
@@ -1192,7 +1280,10 @@ class BalanceGame {
       );
     caughtBySpider = false;
     coins.clear();
-    if (daily) coins.addAll(ClassicLevels.coinsFor(_classicBoard, spiders));
+    dailyStars.clear();
+    if (daily)
+      dailyStars.addAll(ClassicLevels.starsFor(_classicBoard, spiders));
+    lastPickedStar = null;
     levelStar = mode == GameMode.classic && !levelStarAlreadyOwned
         ? ClassicLevels.starForLevel(level)
         : null;
@@ -1209,12 +1300,24 @@ class BalanceGame {
               (sum, h) => sum + (launch - h.y - ballRadius).clamp(0.0, 560.0),
             ) /
         (oneFinger ? 20 : 60);
+    // Budget half a closed interval per shutter on a direct target approach.
+    var shutterAllowance = 0.0;
+    for (final gate in gates) {
+      for (final hole in _classicBoard.where((h) => h.target > 0)) {
+        if (gate.contact(width / 2, launch - ballRadius, hole.x, hole.y) !=
+            null) {
+          shutterAllowance += (gate.period - gate.openSeconds) / 2;
+        }
+      }
+    }
     targetTime =
         (liftTime +
                 60 +
                 _classicBoard.where((h) => h.target == 0).length * .7 +
                 (spiderLevel ? 25 : 0) +
-                (finale ? 20 : 0))
+                (finale ? 20 : 0) +
+                bumpers.length * 3 +
+                shutterAllowance)
             .ceilToDouble();
     cameraOffset = maxHeight = stallTime = _steeringDistance = 0;
     dangerY = 580;
@@ -1367,7 +1470,9 @@ class BalanceGame {
     if (!started || finished) return;
     if (mode == GameMode.classic) {
       _classicSceneTime += dt;
+      final beforeObstacles = holeTime;
       _moveHoles(dt);
+      _advanceClassicObstacles(beforeObstacles);
       if (phase == GamePhase.sinking || phase == GamePhase.returning) {
         // The ball is hidden, but the level's patrols and hazard cycle keep
         // advancing. Spiders call off every chase and walk back to patrol
@@ -1525,6 +1630,7 @@ class BalanceGame {
     final maxRollSpeed = 265.0 / arenaStretch * rollSpeedScale;
     velocity = velocity.clamp(-maxRollSpeed, maxRollSpeed);
     ballX += velocity * dt;
+    _resolveClassicObstacles(oldX, oldY);
     final laserContactX =
         sideRailX + (sideLaserWidth / 2 + ballRadius) / arenaStretch;
     if (laserSideRails &&
@@ -1719,22 +1825,34 @@ class BalanceGame {
   }
 
   void _collectLevelStar(double ax, double ay, double bx, double by) {
-    final star = levelStar;
-    if (mode != GameMode.classic || star == null || star.collected) return;
-    final dx = (bx - ax) * arenaStretch,
-        dy = by - ay,
-        length = dx * dx + dy * dy;
-    final t = length == 0
-        ? 0.0
-        : (((star.x - ax) * arenaStretch * dx + (star.y - ay) * dy) / length)
-              .clamp(0.0, 1.0);
-    if (math.pow((ax - star.x) * arenaStretch + t * dx, 2) +
-            math.pow(ay + t * dy - star.y, 2) >
-        12 * 12)
-      return;
-    star.collected = true;
-    lastStarAge = 0;
-    event = GameEvent.star;
+    void collect(LevelStar star) {
+      if (star.collected ||
+          circleContact(
+                ax,
+                ay,
+                bx,
+                by,
+                star.x,
+                star.y,
+                12,
+                xScale: arenaStretch,
+              ) ==
+              null)
+        return;
+      star.collected = true;
+      lastPickedStar = star;
+      lastStarAge = 0;
+      if (daily) score += 250;
+      event = GameEvent.star;
+    }
+
+    if (daily) {
+      for (final star in dailyStars) {
+        collect(star);
+      }
+    } else if (levelStar != null) {
+      collect(levelStar!);
+    }
   }
 
   bool _updateSpiders(double dt, double oldX, double oldY) {

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'game.dart';
 import 'classic_levels.dart';
+import 'classic_obstacles.dart';
 import 'spiders.dart';
 import 'rewards.dart';
 
@@ -61,8 +62,8 @@ class ClassicLevels {
   static ClassicLevelDefinition definition(int level) =>
       classicLevelDefinitions[level.clamp(1, count) - 1];
 
-  static List<BrassCoin> coinsFor(List<Hole> board, List<BoardSpider> spiders) {
-    final result = <BrassCoin>[];
+  static List<LevelStar> starsFor(List<Hole> board, List<BoardSpider> spiders) {
+    final result = <LevelStar>[];
     for (final trap in board.where((h) => h.target == 0)) {
       for (var angle = 0; angle < 8; angle++) {
         final x = trap.x + math.cos(angle * math.pi / 4) * 32;
@@ -84,7 +85,7 @@ class ClassicLevels {
           (c) => math.pow(c.x - x, 2) + math.pow(c.y - y, 2) < 100 * 100,
         ))
           continue;
-        result.add(BrassCoin(x, y));
+        result.add(LevelStar(x, y));
         break;
       }
       if (result.length == 3) break;
@@ -101,6 +102,8 @@ class ClassicLevels {
       final star = starFor(
         data.holes,
         data.spiders.map((s) => s.create()).toList(),
+        bumpers: data.bumpers,
+        gates: data.gates,
       );
       return (star.x, star.y);
     });
@@ -108,7 +111,12 @@ class ClassicLevels {
   }
 
   /// A single optional reward in connected space, clear of holes and territories.
-  static LevelStar starFor(List<Hole> board, List<BoardSpider> spiders) {
+  static LevelStar starFor(
+    List<Hole> board,
+    List<BoardSpider> spiders, {
+    List<ClassicBumper> bumpers = const [],
+    List<ClassicGate> gates = const [],
+  }) {
     const columns = 71, rows = 121;
     bool clear(double x, double y, {bool pickup = false}) =>
         !board.any(
@@ -125,7 +133,9 @@ class ClassicLevels {
           (s) =>
               math.pow(s.homeX - x, 2) + math.pow(s.homeY - y, 2) <
               math.pow(s.zoneRadius + 12, 2),
-        );
+        ) &&
+        !bumpers.any((b) => b.contains(x, y, pickup ? 18 : 10)) &&
+        !gates.any((g) => g.contains(x, y, pickup ? 18 : 10));
     final visited = List<bool>.filled(columns * rows, false);
     final queue = <int>[120 * columns + 35];
     visited[queue.first] = true;
@@ -149,10 +159,11 @@ class ClassicLevels {
           visited[cy * columns + cx];
     }
 
-    final candidates = coinsFor(board, spiders)
+    final candidates = starsFor(board, spiders)
       ..sort((a, b) => (a.y - 280).abs().compareTo((b.y - 280).abs()));
     for (final c in candidates) {
-      if (reachable(c.x, c.y)) return LevelStar(c.x, c.y);
+      if (reachable(c.x, c.y) && clear(c.x, c.y, pickup: true))
+        return LevelStar(c.x, c.y);
     }
     // Dense layouts can lack a safe coin candidate. Search reachable grid cells.
     final cells = [...queue]

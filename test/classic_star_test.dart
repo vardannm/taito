@@ -266,7 +266,8 @@ void main() {
       expect(game.earnedStarMask & 8, 0);
     }
     final daily = BalanceGame()..start(gameMode: GameMode.daily);
-    expect(daily.coins, isNotEmpty);
+    expect(daily.coins, isEmpty);
+    expect(daily.dailyStars, isNotEmpty);
   });
 
   testWidgets(

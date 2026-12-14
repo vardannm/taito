@@ -25,6 +25,22 @@ void pullFor(BalanceGame g, int ticks) {
 }
 
 void main() {
+  test('Infinite pickup boundaries include the extra ten percent', () {
+    final g = cleanRun();
+    g.coins.addAll([
+      BrassCoin(g.ballX + 13.1, g.ballY),
+      BrassCoin(g.ballX + 13.3, g.ballY),
+    ]);
+    g.survival.items.addAll([
+      InfiniteItem(InfiniteItemKind.shield, g.ballX - 14.2, g.ballY),
+      InfiniteItem(InfiniteItemKind.combo, g.ballX - 14.4, g.ballY),
+    ]);
+    tick(g);
+    expect(g.coinsCollected, 1);
+    expect(g.survival.shield, greaterThan(0));
+    expect(g.survival.items.single.kind, InfiniteItemKind.combo);
+  });
+
   test('magnet pickup starts its timer without a text announcement', () {
     final g = cleanRun();
     g.survival.notice = '';

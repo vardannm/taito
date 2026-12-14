@@ -23,12 +23,13 @@ void main() {
     }
   });
 
-  test('all 80 first wins bank 49000 and all replays pay nothing', () async {
+  test('all 100 first wins bank 79000 and all replays pay nothing', () async {
     final profile = PlayerProfile();
     final game = BalanceGame();
     for (var pass = 0; pass < 2; pass++) {
       for (var level = 1; level <= ClassicLevels.count; level++) {
         game.start(levelNumber: level);
+        game.levelStar?.collected = true;
         game.won = true;
         game.phase = GamePhase.over;
         profile.recordResult(game);
@@ -37,7 +38,7 @@ void main() {
           pass == 0 ? classicLevelCoinPrize(level) : 0,
         );
       }
-      expect(profile.wallet, 49000);
+      expect(profile.wallet, 79000);
     }
     await profile.save();
   });
@@ -51,21 +52,21 @@ void main() {
       game.phase = GamePhase.over;
       profile.recordResult(game);
       profile.recordResult(game);
-      expect(profile.wallet, 73 + classicLevelCoinPrize(1));
-      expect(game.coinsCollected, classicLevelCoinPrize(1));
+      expect(profile.wallet, 73 + 75);
+      expect(game.coinsCollected, 75);
       expect(profile.runs, 1);
       await profile.save();
 
       final restored = PlayerProfile();
       await restored.load();
-      expect(restored.wallet, 73 + classicLevelCoinPrize(1));
+      expect(restored.wallet, 73 + 75);
       game.start();
       expect(game.coinsCollected, 0);
       game.won = true;
       game.phase = GamePhase.over;
       restored.recordResult(game);
       restored.recordResult(game);
-      expect(restored.wallet, 73 + classicLevelCoinPrize(1));
+      expect(restored.wallet, 73 + 75);
       expect(game.coinsCollected, 0);
       expect(restored.earnedLevelCoinPrize(game), isFalse);
       for (final control in ControlMode.values) {
@@ -74,14 +75,24 @@ void main() {
         game.won = true;
         game.phase = GamePhase.over;
         restored.recordResult(game);
-        expect(restored.wallet, 73 + classicLevelCoinPrize(1));
+        expect(restored.wallet, 73 + 75);
       }
       game.start(levelNumber: 2);
       game.won = true;
       game.phase = GamePhase.over;
       restored.recordResult(game);
-      expect(restored.wallet, 73 + classicLevelCoinPrize(1) * 2);
+      expect(restored.wallet, 73 + 150);
       expect(restored.earnedLevelCoinPrize(game), isTrue);
+      game.start(levelNumber: 1);
+      game.levelStar!.collected = true;
+      game.won = true;
+      game.phase = GamePhase.over;
+      restored.recordResult(game);
+      expect(game.coinsCollected, 25);
+      expect(restored.doubleRunCoins(game), isTrue);
+      expect(restored.doubleRunCoins(game), isFalse);
+      expect(restored.remainingLevelPrize(1), 0);
+      expect(restored.wallet, 73 + 150 + 50);
       await restored.save();
     },
   );

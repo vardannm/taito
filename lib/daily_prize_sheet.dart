@@ -23,8 +23,22 @@ class _DailyPrizeSheetState extends State<DailyPrizeSheet> {
   @override
   void initState() {
     super.initState();
+    unawaited(verifyTime());
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
+    });
+  }
+
+  Future<void> verifyTime() async {
+    setState(() => busy = true);
+    await widget.profile.refreshRewardTime();
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      if (widget.profile.rewardTimeUnavailable) {
+        message =
+            'Connect to the internet to verify your daily prize. Tap to retry.';
+      }
     });
   }
 
@@ -41,7 +55,9 @@ class _DailyPrizeSheetState extends State<DailyPrizeSheet> {
     setState(() {
       busy = false;
       message = reward == null
-          ? 'Already claimed today.'
+          ? widget.profile.rewardTimeUnavailable
+                ? 'Connect to the internet to verify your daily prize. Tap to retry.'
+                : 'Already claimed today.'
           : 'You received $reward!';
     });
   }
@@ -49,10 +65,15 @@ class _DailyPrizeSheetState extends State<DailyPrizeSheet> {
   @override
   Widget build(BuildContext context) {
     final p = widget.profile;
-    final now = DateTime.now();
-    final ready = p.dailyPrizes.canClaim(now);
-    final day = p.dailyPrizes.displayedDay(now);
-    final firstDay = p.dailyPrizes.firstDisplayedDay(now);
+    final now = p.dailyRewardNow;
+    final ready =
+        !p.hasVerifiedRewardTime ||
+        p.rewardTimeUnavailable ||
+        p.dailyPrizes.canClaim(now);
+    final day = ready ? p.dailyPrizes.nextDay : p.dailyPrizes.claimed;
+    final firstDay =
+        (day - 1) ~/ DailyPrizes.rewardInterval * DailyPrizes.rewardInterval +
+        1;
     final tablet = usesWideStage(MediaQuery.sizeOf(context));
     final heading = MenuHeading(
       'Daily prizes',
@@ -163,7 +184,9 @@ class _DailyPrizeSheetState extends State<DailyPrizeSheet> {
             cue: UiCue.claim,
           ),
           child: Text(
-            ready
+            busy
+                ? 'CHECKING DATE…'
+                : ready
                 ? 'CLAIM ${DailyPrizes.coinReward(day)} COINS'
                 : 'CLAIMED TODAY',
           ),

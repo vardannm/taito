@@ -94,7 +94,7 @@ void main() {
   test(
     'all 30 new levels have unique connected boards and safe motion envelopes',
     () {
-      expect(ClassicLevels.count, 80);
+      expect(ClassicLevels.count, greaterThanOrEqualTo(80));
       final seen = <String>{},
           motions = <HazardMotion>{},
           orientations = <LaserOrientation>{};

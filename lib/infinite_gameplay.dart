@@ -839,7 +839,7 @@ extension InfiniteGameplay on BalanceGame {
           ballY - item.y,
           0,
           0,
-          13,
+          13 * InfiniteTuning.pickupScale,
           xScale: arenaStretch,
         );
         if (t != null)
@@ -863,7 +863,7 @@ extension InfiniteGameplay on BalanceGame {
           ballY - coin.y,
           0,
           0,
-          12,
+          12 * InfiniteTuning.pickupScale,
           xScale: arenaStretch,
         );
         if (t != null)

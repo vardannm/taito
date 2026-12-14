@@ -22,9 +22,11 @@ class LevelPicker extends StatefulWidget {
     this.onSkipTutorial,
     this.allLevelsUnlocked = false,
     this.controlMode,
+    this.remainingPrize,
     this.recordForControl,
     this.haloJoystick = false,
   });
+  final int Function(int)? remainingPrize;
   final bool tutorial;
   final bool allLevelsUnlocked;
   final bool haloJoystick;
@@ -191,12 +193,10 @@ class _LevelPickerState extends State<LevelPicker> {
                           final number = first + index;
                           final open = unlocked(number);
                           final active = number == selected && open;
-                          final rewardClaimed = [
-                            records[number],
-                            if (widget.recordForControl != null)
-                              for (final mode in ControlMode.values)
-                                widget.recordForControl!(number, mode),
-                          ].any((r) => r != null && (r.starMask & 1) != 0);
+                          final remaining =
+                              widget.remainingPrize?.call(number) ??
+                              classicLevelCoinPrize(number);
+                          final rewardClaimed = remaining == 0;
                           final required = ClassicLevels.requiredStars(number);
                           final record =
                               control != null && widget.recordForControl != null
@@ -218,7 +218,7 @@ class _LevelPickerState extends State<LevelPicker> {
                                     button: true,
                                     enabled: open,
                                     label:
-                                        'Level $number, ${rewardClaimed ? "reward already claimed" : "${classicLevelCoinPrize(number)} coin first completion prize"}${number >= 31 ? ", spider territory" : ""}${open ? "" : ", locked, needs $required stars; you have $totalStars"}',
+                                        'Level $number, ${rewardClaimed ? "reward already claimed" : "$remaining coins available from stars"}${ClassicLevels.definition(number).spiders.isNotEmpty ? ", spider territory" : ""}${open ? "" : ", locked, needs $required stars; you have $totalStars"}',
                                     child: Material(
                                       key: number == 1 ? firstLevelKey : null,
                                       color: Colors.transparent,
@@ -324,7 +324,7 @@ class _LevelPickerState extends State<LevelPicker> {
                                                 child: Text(
                                                   rewardClaimed
                                                       ? 'REWARD CLAIMED'
-                                                      : '+${classicLevelCoinPrize(number)} COINS',
+                                                      : '+$remaining COINS',
                                                   textAlign: TextAlign.center,
                                                   maxLines: 2,
                                                   overflow:

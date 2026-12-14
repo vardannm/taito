@@ -27,6 +27,30 @@ void main() {
     ads = FakeReviveAds();
   });
 
+  testWidgets('shop pays 300 once for a completed ad and zero for dismissal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(ArcadeApp(profile: profile, reviveAds: ads));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.tap(find.byKey(const ValueKey('board-shop')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final offer = find.text('Watch ad · +300 coins');
+    for (final result in [ReviveAdResult.dismissed, ReviveAdResult.earned]) {
+      await tester.ensureVisible(offer);
+      await tester.tap(offer);
+      await tester.pump();
+      expect(profile.wallet, 100);
+      ads.pending!.complete(result);
+      await tester.pump();
+      await tester.pump();
+      expect(profile.wallet, result == ReviveAdResult.earned ? 400 : 100);
+    }
+    expect(ads.calls, 2);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test(
     'doubling requires a lost Infinite run with strictly more than 10 coins',
     () {

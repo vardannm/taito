@@ -88,7 +88,6 @@ Future<void> main() async {
   final cloudProgress = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
       ? CloudProgress(profile)
       : null;
-  currentUiTheme = UiTheme.named(profile.uiTheme);
   final analytics = await AppAnalytics.initialize();
   final adConsent = AdConsent();
   // Without a saved choice, analytics follows the consent region once known.
@@ -199,7 +198,9 @@ class _GameScreenState extends State<GameScreen>
   bool get offeringRevive =>
       game.canReviveInfinite && reviveAds.supported && !reviveDeclined;
   bool get offeringCoinDouble =>
-      reviveAds.supported && profile.canDoubleInfiniteCoins(game);
+      reviveAds.supported &&
+      (profile.canDoubleInfiniteCoins(game) ||
+          profile.canDoubleLevelCoins(game));
   final touch = [0.0, 0.0];
   final keyboard = [0.0, 0.0];
   late final Ticker ticker;
@@ -305,9 +306,15 @@ class _GameScreenState extends State<GameScreen>
   bool carouselMoving = false;
   PlayerProfile get profile => widget.profile;
 
+  Future<void> refreshDailyPrizeDate() async {
+    await profile.refreshRewardTime();
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    unawaited(refreshDailyPrizeDate());
     profile.onAnalyticsEvent = analytics.record;
     loggedTutorialStep = profile.tutorial.step;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -634,7 +641,7 @@ class _GameScreenState extends State<GameScreen>
     setState(() {
       adBusy = false;
       if (result == ReviveAdResult.earned) {
-        profile.doubleInfiniteCoins(game);
+        profile.doubleRunCoins(game);
       } else {
         coinDoubleError = result == ReviveAdResult.dismissed
             ? 'Finish watching the ad to double your coins.'
@@ -806,6 +813,7 @@ class _GameScreenState extends State<GameScreen>
             allLevelsUnlocked: profile.temporaryLevelAccess,
             controlMode: tutorialControl ?? profile.preferredControlMode,
             haloJoystick: profile.haloJoystick,
+            remainingPrize: profile.remainingLevelPrize,
             recordForControl: (number, mode) =>
                 profile.levelRecord(number, mode),
             records: {
@@ -1021,6 +1029,15 @@ class _GameScreenState extends State<GameScreen>
         origin: origin,
         reducedMotion: MediaQuery.disableAnimationsOf(context),
         builder: (_) => BallShop(
+          shopAd: reviveAds.supported
+              ? () async {
+                  final result = await reviveAds.show();
+                  analytics.adResult('shop_coins', result.name);
+                  if (result == ReviveAdResult.earned)
+                    await profile.creditShopAd();
+                  return result;
+                }
+              : null,
           profile: profile,
           onTutorialChanged: tutorialChanged,
           onSkipTutorial: skipTutorial,
@@ -1265,8 +1282,10 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed)
+    if (state == AppLifecycleState.resumed) {
       unawaited(widget.cloudProgress?.sync());
+      unawaited(refreshDailyPrizeDate());
+    }
     if (state == AppLifecycleState.paused) {
       // The OS may end the process while in the background.
       unawaited(
@@ -2581,7 +2600,7 @@ class _GameScreenState extends State<GameScreen>
         MenuQuietButton(
           icon: Icons.redeem_outlined,
           tooltip: 'Daily prizes',
-          badge: profile.dailyPrizes.canClaim(DateTime.now()),
+          badge: profile.dailyPrizeAvailable,
           onPressed: carouselMoving ? null : showDailyPrizes,
         ),
         Expanded(
@@ -3531,8 +3550,8 @@ class _GameScreenState extends State<GameScreen>
                                 padding: const EdgeInsets.only(top: 16),
                                 child: Text(
                                   profile.earnedLevelCoinPrize(game)
-                                      ? '+${classicLevelCoinPrize(game.level)} coins · First completion'
-                                      : 'Level complete · Reward already claimed',
+                                      ? '+${game.coinsCollected} coins for new stars'
+                                      : 'Level complete · No new star reward',
                                   key: const ValueKey('level-coin-prize'),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
@@ -3542,8 +3561,7 @@ class _GameScreenState extends State<GameScreen>
                                 ),
                               ),
                             if (offeringCoinDouble) coinDoubleOffer(),
-                            if (game.infinite &&
-                                profile.infiniteCoinsDoubled(game))
+                            if (profile.infiniteCoinsDoubled(game))
                               Padding(
                                 padding: const EdgeInsets.only(top: 16),
                                 child: Text(
@@ -4000,17 +4018,6 @@ class _GameScreenState extends State<GameScreen>
                     setState(() {
                       game.setControlMode(controlForMode(game.mode));
                     });
-                    unawaited(profile.save());
-                  },
-                ),
-                const SizedBox(height: 26),
-                const MenuSection('Theme (trial)'),
-                const SizedBox(height: 12),
-                UiThemePicker(
-                  value: currentUiTheme,
-                  onChanged: (theme) {
-                    profile.uiTheme = theme.name;
-                    applyUiTheme(theme);
                     unawaited(profile.save());
                   },
                 ),
