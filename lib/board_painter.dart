@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'game.dart';
+import 'winter_art.dart';
 import 'hazards.dart';
 import 'hazard_painter.dart';
 import 'classic_obstacle_painter.dart';
@@ -508,6 +509,7 @@ class BoardPainter extends CustomPainter {
         text(canvas, game.mergeRun.notice, const Offset(180, 28), 10, ink);
       }
     }
+    if (game.winterChallenge) paintWinterChallengeBackdrop(canvas);
     paintSpiderBackdrop(canvas, game);
     final visibleHoles = game.board;
     for (final hole in visibleHoles) {

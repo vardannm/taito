@@ -292,6 +292,11 @@ class ProgressBackup {
     target.ownedPlatforms
       ..clear()
       ..addAll(source.ownedPlatforms);
+    // Keep today's verified visit when loading an older save, and expire a
+    // broken streak before it can become the restored reward progress.
+    if (target.hasVerifiedRewardTime) {
+      target.dailyPrizes.recordVisit(target.dailyRewardNow);
+    }
     await target.save();
     await target.saveTutorial();
     await target.storage.setBool('gilt.tutorial.v1.seen', target.tutorialSeen);

@@ -13,9 +13,9 @@ const classicLevel94 = ClassicLevelDefinition(
     Hole(109, 84, target: 8),
     Hole(278, 142, target: 9),
     Hole(241, 67, target: 10),
-    Hole(115, 352),
-    Hole(241, 350),
-    Hole(119, 283),
+    Hole(117, 354),
+    Hole(244, 348),
+    Hole(130, 282),
     Hole(239, 283),
     Hole(54, 240),
     Hole(311, 216),
@@ -30,8 +30,8 @@ const classicLevel94 = ClassicLevelDefinition(
     Hole(317, 447),
     Hole(60, 391),
     Hole(
-      91,
-      381,
+      70,
+      352,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -40,10 +40,10 @@ const classicLevel94 = ClassicLevelDefinition(
         phase: 2.3,
       ),
     ),
-    Hole(145, 347),
+    Hole(145, 351),
     Hole(
-      214,
-      350,
+      206,
+      361,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -53,8 +53,8 @@ const classicLevel94 = ClassicLevelDefinition(
       ),
     ),
     Hole(
-      256,
-      376,
+      261,
+      385,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -65,8 +65,8 @@ const classicLevel94 = ClassicLevelDefinition(
     ),
     Hole(306, 386),
     Hole(
-      117,
-      311,
+      107,
+      315,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -98,10 +98,10 @@ const classicLevel94 = ClassicLevelDefinition(
       ),
     ),
     Hole(74, 266),
-    Hole(131, 164),
+    Hole(130, 164),
     Hole(
-      219,
-      167,
+      237,
+      141,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,

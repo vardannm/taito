@@ -21,11 +21,13 @@ void main() {
       await normal.saveEconomy();
       final testing = PlayerProfile(unlimitedCoins: true);
       await testing.load();
-      for (final ball in BallCosmetic.values.where((b) => !b.purchaseOnly)) {
+      for (final ball in BallCosmetic.values.where(
+        (b) => !b.purchaseOnly && !b.seasonal,
+      )) {
         expect(testing.selectBall(ball), isTrue);
       }
       for (final platform in PlatformStyle.values.where(
-        (p) => !p.purchaseOnly,
+        (p) => !p.purchaseOnly && !p.seasonal,
       )) {
         expect(testing.selectPlatform(platform), isTrue);
       }
@@ -35,11 +37,15 @@ void main() {
       await reloaded.load();
       expect(
         reloaded.ownedBalls,
-        containsAll(BallCosmetic.values.where((b) => !b.purchaseOnly)),
+        containsAll(
+          BallCosmetic.values.where((b) => !b.purchaseOnly && !b.seasonal),
+        ),
       );
       expect(
         reloaded.ownedPlatforms,
-        containsAll(PlatformStyle.values.where((p) => !p.purchaseOnly)),
+        containsAll(
+          PlatformStyle.values.where((p) => !p.purchaseOnly && !p.seasonal),
+        ),
       );
       final original = PlayerProfile(unlimitedCoins: false);
       await original.load();

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'platforms.dart';
 import 'premium_gear_painter.dart';
+import 'winter_art.dart';
 
 void paintPlatformDetail(
   Canvas canvas,
@@ -17,6 +18,11 @@ void paintPlatformDetail(
   canvas.save();
   canvas.translate(a.dx, a.dy);
   canvas.rotate(math.atan2(b.dy - a.dy, b.dx - a.dx));
+  if (style == PlatformStyle.candyCane) {
+    paintCandyCaneRail(canvas, Offset.zero, Offset(span, 0));
+    canvas.restore();
+    return;
+  }
   if (style.purchaseOnly) {
     paintPremiumPlatform(
       canvas,

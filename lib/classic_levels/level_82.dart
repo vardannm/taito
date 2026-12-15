@@ -26,10 +26,10 @@ const classicLevel82 = ClassicLevelDefinition(
     Hole(42, 460),
     Hole(92, 439),
     Hole(118, 431),
-    Hole(145, 431),
+    Hole(137, 449),
     Hole(
-      172,
-      431,
+      157,
+      420,
       motion: HoleMotion(
         path: HazardMotion.horizontal,
         radiusX: 10,
@@ -44,8 +44,8 @@ const classicLevel82 = ClassicLevelDefinition(
     Hole(186, 347),
     Hole(315, 309),
     Hole(
-      287,
-      310,
+      283,
+      288,
       motion: HoleMotion(
         path: HazardMotion.horizontal,
         radiusX: 10,
@@ -54,7 +54,7 @@ const classicLevel82 = ClassicLevelDefinition(
         phase: 1.32,
       ),
     ),
-    Hole(105, 266),
+    Hole(100, 271),
     Hole(
       131,
       249,

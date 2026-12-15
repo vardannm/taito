@@ -188,6 +188,19 @@ class MergeRun {
     }
   }
 
+  /// Clear the fatal contact and give the player a fresh approach. A failed
+  /// gate returns at the top with the same value; it still has to be beaten.
+  void continueRun() {
+    rejectedValue = failedGate = null;
+    orbs.clear();
+    for (final gate in gates) {
+      gate.y = -24;
+    }
+    spawnTime = 0;
+    flash = 0;
+    notice = 'BACK IN PLAY · Keep merging!';
+  }
+
   void collect(int value) {
     if (ended) return;
     if (value > head) {

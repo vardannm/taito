@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'hazards.dart';
 import 'classic_obstacles.dart';
+import 'winter_event.dart';
+import 'classic_levels.dart' show ClassicLevelDefinition;
 import 'maze_gates.dart';
 import 'levels.dart';
 import 'spiders.dart';
@@ -266,10 +268,15 @@ class BalanceGame {
   int level = 1, runSerial = 0;
   CabinetStyle cabinet = CabinetStyle.brass;
   DateTime? dailyDate;
+  bool winterChallenge = false;
+  DateTime? winterStartedAt;
+  ClassicLevelDefinition get classicDefinition =>
+      winterChallenge ? WinterChallenge.level : ClassicLevels.definition(level);
 
   /// Modes whose camera follows the climb instead of holding the whole board.
   bool get scrolling => infinite;
-  bool get laserSideRails => mode == GameMode.classic && level > 30;
+  bool get laserSideRails =>
+      mode == GameMode.classic && !winterChallenge && level > 30;
   static const sideRailX = 20.0, sideLaserWidth = 6.0;
   static const sideLaserContactX = sideRailX + sideLaserWidth / 2 + ballRadius;
   // Infinite allows manual upward travel of 21.25% of the board from its start.
@@ -287,9 +294,9 @@ class BalanceGame {
       dailyDate == null ? '' : DailyChallenge.key(dailyDate!);
   bool get finale =>
       mode == GameMode.classic &&
-      (ClassicLevels.definition(level).finaleTitle.isNotEmpty ||
-          ClassicLevels.definition(level).hazards.isNotEmpty);
-  String get finaleTitle => finale ? ClassicLevels.finaleTitle(level) : '';
+      (classicDefinition.finaleTitle.isNotEmpty ||
+          classicDefinition.hazards.isNotEmpty);
+  String get finaleTitle => finale ? classicDefinition.finaleTitle : '';
   final coins = <BrassCoin>[];
   final dailyStars = <LevelStar>[];
   int get dailyStarsCollected => dailyStars.where((s) => s.collected).length;
@@ -318,14 +325,12 @@ class BalanceGame {
             (elapsed <= targetTime ? 4 : 0);
   InfiniteSection get section => sectionAt(maxHeight / 10);
 
-  List<ClassicBumper> get bumpers => mode == GameMode.classic
-      ? ClassicLevels.definition(level).bumpers
-      : const [];
-  List<ClassicGate> get gates => mode == GameMode.classic
-      ? ClassicLevels.definition(level).gates
-      : const [];
+  List<ClassicBumper> get bumpers =>
+      mode == GameMode.classic ? classicDefinition.bumpers : const [];
+  List<ClassicGate> get gates =>
+      mode == GameMode.classic ? classicDefinition.gates : const [];
   final _heldOpenGates = <ClassicGate>{};
-  final _bumperReadyAt = <ClassicBumper, double>{};
+  final _springReadyAt = <Object, double>{};
   double lastBumperAt = -99, lastBumperX = 0, lastBumperY = 0;
   bool gateOpen(ClassicGate gate) =>
       gate.openAt(holeTime) || _heldOpenGates.contains(gate);
@@ -352,11 +357,13 @@ class BalanceGame {
     if (mode != GameMode.classic || (bumpers.isEmpty && gates.isEmpty)) return;
     SolidContact? first;
     ClassicBumper? cushion;
+    ClassicGate? shutter;
     for (final bumper in bumpers) {
       final hit = bumper.contact(ax, ay, ballX, ballY, stretch: arenaStretch);
       if (hit != null && (first == null || hit.fraction < first.fraction)) {
         first = hit;
         cushion = bumper;
+        shutter = null;
       }
     }
     for (final gate in gates) {
@@ -365,6 +372,7 @@ class BalanceGame {
       if (hit != null && (first == null || hit.fraction < first.fraction)) {
         first = hit;
         cushion = null;
+        shutter = gate;
       }
     }
     if (first == null) return;
@@ -379,20 +387,34 @@ class BalanceGame {
     final lift = settleY - ballY;
     left += lift;
     right += lift;
-    if (cushion != null && clock >= (_bumperReadyAt[cushion] ?? -1)) {
+    final spring = cushion ?? shutter;
+    final kick = cushion?.kick ?? shutter?.kick ?? 0;
+    if (spring != null && kick > 0 && clock >= (_springReadyAt[spring] ?? -1)) {
+      final centerX = cushion?.x ?? shutter!.x;
       var direction = first.nx;
       if (direction.abs() < .25) {
-        direction = velocity.abs() > 1
+        // A broad horizontal face banks toward the nearest end, so its
+        // rebound helps the player steer around the bar instead of sticking.
+        final offset = ballX - centerX;
+        direction = shutter != null && offset.abs() > 4
+            ? offset.sign
+            : velocity.abs() > 1
             ? velocity.sign
-            : (cushion.x <= 180 ? 1 : -1);
+            : (centerX <= 180 ? 1 : -1);
       }
       velocity =
-          direction.sign *
-          math.max(cushion.kick / arenaStretch, velocity.abs() * .65);
-      _bumperReadyAt[cushion] = clock + .35;
+          direction.sign * math.max(kick / arenaStretch, velocity.abs() * .65);
+      if (shutter != null) {
+        // The ball rides the platform, so recoil moves both pivots together.
+        // This also separates the contact before another held drag is read.
+        final recoil = first.ny * 8;
+        left += recoil;
+        right += recoil;
+      }
+      _springReadyAt[spring] = clock + .35;
       lastBumperAt = clock;
-      lastBumperX = cushion.x;
-      lastBumperY = cushion.y;
+      lastBumperX = centerX;
+      lastBumperY = cushion?.y ?? shutter!.y;
       event = GameEvent.bumper;
     } else if (first.nx.abs() > .1 && velocity * first.nx < 0) {
       velocity = 0;
@@ -402,8 +424,7 @@ class BalanceGame {
   final spiders = <BoardSpider>[];
   bool caughtBySpider = false;
   bool get spiderLevel =>
-      mode == GameMode.classic &&
-      ClassicLevels.definition(level).spiders.isNotEmpty;
+      mode == GameMode.classic && classicDefinition.spiders.isNotEmpty;
   List<Hole> _classicBoard = [];
 
   /// Seconds of Classic hole animation. Moving and breathing holes run while
@@ -962,6 +983,29 @@ class BalanceGame {
   int lastAward = 0, completed = 0, misses = 0, inputEpoch = 0;
   bool started = false, paused = false, won = false;
   bool infiniteReviveUsed = false;
+  bool mergeReviveUsed = false;
+  bool get canReviveMerge =>
+      started && merging && finished && lives <= 0 && !won && !mergeReviveUsed;
+
+  /// Resume the same snake and coin ledger only after earning an ad reward.
+  bool reviveMerge() {
+    if (!canReviveMerge) return false;
+    mergeReviveUsed = true;
+    mergeRun.continueRun();
+    lives = 1;
+    phase = GamePhase.playing;
+    phaseTime = 0;
+    paused = waitingForInput = inputLocked = false;
+    clearInput();
+    velocity = leftSpeed = rightSpeed = 0;
+    _idleRollTime = 0;
+    ballTrail.clear();
+    motionSpeed = 0;
+    message = mergeRun.notice;
+    event = null;
+    return true;
+  }
+
   bool get canReviveInfinite =>
       started &&
       infinite &&
@@ -1210,11 +1254,17 @@ class BalanceGame {
     int levelNumber = 1,
     DateTime? challengeDate,
     bool waitForInput = false,
+    bool winterChallenge = false,
   }) {
     runSerial++;
     infiniteReviveUsed = false;
+    mergeReviveUsed = false;
     tutorialCourse = false;
     mode = gameMode;
+    this.winterChallenge = winterChallenge && mode == GameMode.classic;
+    winterStartedAt = this.winterChallenge
+        ? (challengeDate ?? DateTime.now()).toUtc()
+        : null;
     // Every generated mode holds the baked carousel layout while it waits, so
     // swiping back shows the same starting position instead of a new draw.
     _previewRandom = waitForInput && (infinite || merging)
@@ -1238,21 +1288,27 @@ class BalanceGame {
     dailyDate = daily
         ? DailyChallenge.day(challengeDate ?? DateTime.now())
         : null;
-    level = daily ? 15 : levelNumber.clamp(1, ClassicLevels.count);
+    level = this.winterChallenge
+        ? 1
+        : daily
+        ? 15
+        : levelNumber.clamp(1, ClassicLevels.count);
     _classicSceneTime = 0;
     _nextFinaleAt = mode == GameMode.classic
-        ? ClassicLevels.definition(level).firstHazardAfter
+        ? classicDefinition.firstHazardAfter
         : 3;
     _finaleSequence = 0;
     holeTime = 0;
     _heldOpenGates.clear();
-    _bumperReadyAt.clear();
+    _springReadyAt.clear();
     lastBumperAt = -99;
     _sinkingHole = null;
     _classicBoard = infinite || merging
         ? []
         : practice
         ? List<Hole>.of(holes)
+        : this.winterChallenge
+        ? List<Hole>.of(WinterChallenge.level.holes)
         : ClassicLevels.build(
             level,
             dailySeed: daily ? DailyChallenge.seed(dailyDate!) : null,
@@ -1275,16 +1331,17 @@ class BalanceGame {
     _nextPorcupineY = -2700;
     _nextQuillTime = 0;
     if (spiderLevel)
-      spiders.addAll(
-        ClassicLevels.definition(level).spiders.map((s) => s.create()),
-      );
+      spiders.addAll(classicDefinition.spiders.map((s) => s.create()));
     caughtBySpider = false;
     coins.clear();
     dailyStars.clear();
     if (daily)
       dailyStars.addAll(ClassicLevels.starsFor(_classicBoard, spiders));
     lastPickedStar = null;
-    levelStar = mode == GameMode.classic && !levelStarAlreadyOwned
+    levelStar =
+        mode == GameMode.classic &&
+            !this.winterChallenge &&
+            !levelStarAlreadyOwned
         ? ClassicLevels.starForLevel(level)
         : null;
     lastStarAge = 99;
@@ -1339,7 +1396,7 @@ class BalanceGame {
     ensureEndlessExtras();
     target = 1;
     if (mode == GameMode.classic) {
-      for (final wave in ClassicLevels.definition(level).hazards) {
+      for (final wave in classicDefinition.hazards) {
         if (wave.kind != HazardKind.movingHole) continue;
         final position = wave.positions.firstWhere((p) => p.target == 1);
         specialHazards.add(
@@ -1891,7 +1948,7 @@ class BalanceGame {
     double oldY, {
     bool canDamage = true,
   }) {
-    final definition = ClassicLevels.definition(level);
+    final definition = classicDefinition;
     if (definition.hazards.isEmpty) return;
     for (final h in specialHazards) {
       h.step(dt, 0);

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'ball_cosmetics.dart';
 import 'premium_gear_painter.dart';
+import 'winter_art.dart';
 
 void paintCosmetic(
   Canvas canvas,
@@ -15,6 +16,17 @@ void paintCosmetic(
   List<Color>? steelPalette,
 }) {
   final tint = Color(ball.color);
+  if (ball == BallCosmetic.snowGlobe) {
+    paintSnowGlobe(
+      canvas,
+      center,
+      radius,
+      time: time,
+      rotation: rotation,
+      reducedMotion: reducedMotion,
+    );
+    return;
+  }
   if (ball.glowing) {
     canvas.drawCircle(
       center,

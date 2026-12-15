@@ -119,8 +119,8 @@ void main() {
   ) async {
     final profile = PlayerProfile()
       ..wallet = BallCosmetic.singularity.cost + PlatformStyle.sovereign.cost;
-    expect(BallCosmetic.values.length, 23);
-    expect(PlatformStyle.values.length, 16);
+    expect(BallCosmetic.values.length, 24);
+    expect(PlatformStyle.values.length, 17);
     expect(profile.selectBall(BallCosmetic.singularity), true);
     expect(profile.selectPlatform(PlatformStyle.sovereign), true);
     await profile.save();

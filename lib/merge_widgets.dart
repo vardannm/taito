@@ -171,11 +171,14 @@ class MergeResult extends StatelessWidget {
     required this.onRetry,
     required this.onHome,
     this.coinsEarned = 0,
+    this.coinsDoubled = false,
+    this.coinDoubleOffer,
   });
   final MergeRun run;
   final int coinsEarned;
-  final bool newBest;
-  final VoidCallback onRetry, onHome;
+  final bool newBest, coinsDoubled;
+  final Widget? coinDoubleOffer;
+  final VoidCallback? onRetry, onHome;
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
@@ -213,12 +216,23 @@ class MergeResult extends StatelessWidget {
             if (coinsEarned > 0) ...[
               const SizedBox(height: 12),
               Text(
-                '+$coinsEarned coins collected · Saved to wallet',
+                coinsDoubled
+                    ? '+${coinsEarned * 2} coins · Saved to wallet'
+                    : '+$coinsEarned coins collected · Saved to wallet',
                 key: const ValueKey('merge-coin-prize'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: menuGold, fontWeight: FontWeight.w700),
               ),
             ],
+            if (coinsDoubled) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Coins doubled',
+                key: const ValueKey('coins-doubled'),
+                style: TextStyle(color: menuGold, fontWeight: FontWeight.w700),
+              ),
+            ],
+            if (coinDoubleOffer != null) coinDoubleOffer!,
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,

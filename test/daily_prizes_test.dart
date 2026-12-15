@@ -17,9 +17,10 @@ void main() {
     const Size(1024, 1366),
     const Size(1114, 720),
     const Size(390, 844),
+    const Size(320, 568),
   ]) {
     testWidgets(
-      'daily prizes adapts presentation and keeps claims accessible $size',
+      'daily prizes expands full screen and keeps claims accessible $size',
       (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -30,30 +31,31 @@ void main() {
           ..music = false;
         await tester.pumpWidget(ArcadeApp(profile: p));
         await tester.pump(const Duration(milliseconds: 700));
+        final origin = tester.getRect(findTooltip('Daily prizes'));
         await tester.tap(findTooltip('Daily prizes'));
+        await tester.pump();
+        await tester.pump();
+        final surface = find.byKey(const ValueKey('shop-reveal-surface'));
+        expect(tester.getRect(surface), origin);
+        await tester.pump(const Duration(milliseconds: 240));
+        expect(tester.getSize(surface).width, greaterThan(origin.width));
+        expect(tester.getSize(surface).width, lessThan(size.width));
         await tester.pumpAndSettle();
+        expect(tester.getRect(surface), Offset.zero & size);
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(Dialog), findsNothing);
+        expect(findTooltip('Back').hitTestable(), findsOneWidget);
+        final claim = find.widgetWithText(FilledButton, 'CLAIM 10 COINS');
+        await tester.ensureVisible(claim);
+        expect(claim.hitTestable(), findsOneWidget);
         if (size.width >= 600) {
-          final panel = tester.getRect(
-            find.byKey(const ValueKey('daily-prizes-dialog')),
-          );
-          expect(panel.center.dx, closeTo(size.width / 2, 1));
-          expect(panel.center.dy, closeTo(size.height / 2, 1));
-          expect(panel.width, lessThanOrEqualTo(680));
-          expect(
-            tester.getSize(findTooltip('Close daily prizes')).width,
-            greaterThanOrEqualTo(64),
-          );
-          final claim = find.widgetWithText(FilledButton, 'CLAIM 10 COINS');
-          expect(claim.hitTestable(), findsOneWidget);
           expect(tester.getSize(claim).height, greaterThanOrEqualTo(72));
-          await tester.tap(claim);
-          await tester.pumpAndSettle();
-          expect(p.wallet, 10);
-          expect(find.text('CLAIMED TODAY'), findsOneWidget);
-        } else {
-          expect(find.byType(BottomSheet), findsOneWidget);
         }
-        await tester.tap(findTooltip('Close daily prizes'));
+        await tester.tap(claim);
+        await tester.pumpAndSettle();
+        expect(p.wallet, 10);
+        expect(find.text('CLAIMED TODAY'), findsOneWidget);
+        await tester.tap(findTooltip('Back'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 700));
         expect(find.byType(DailyPrizeSheet), findsNothing);
@@ -91,7 +93,7 @@ void main() {
         find.byKey(const ValueKey('daily-claim-platform')).hitTestable(),
         findsOneWidget,
       );
-      expect(findTooltip('Close daily prizes').hitTestable(), findsOneWidget);
+      expect(findTooltip('Back').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
@@ -188,39 +190,36 @@ void main() {
     },
   );
 
-  test(
-    'daily count continues past day five and keeps progress across missed days',
-    () async {
-      for (final platform in [false, true]) {
-        final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
-        for (var i = 0; i < 4; i++) {
-          await p.claimDailyPrize(now: DateTime.utc(2026, 9, 1 + i * 2));
-        }
-        expect(p.wallet, 70);
-        await p.claimDailyPrize(
-          now: DateTime.utc(2026, 9, 10),
-          platform: platform,
-        );
-        expect(
-          platform
-              ? p.ownedPlatforms.contains(PlatformStyle.copper)
-              : p.ownedBalls.contains(BallCosmetic.coral),
-          isTrue,
-        );
-        expect(p.selectedBall, BallCosmetic.steel);
-        expect(p.selectedPlatform, PlatformStyle.classic);
-        expect(p.dailyPrizes.displayedDay(DateTime.utc(2026, 9, 10)), 5);
-        expect(p.dailyPrizes.nextDay, 6);
-        expect(p.dailyPrizes.displayedDay(DateTime.utc(2026, 9, 11)), 6);
-        expect(
-          await p.claimDailyPrize(now: DateTime.utc(2026, 9, 11)),
-          '10 coins',
-        );
-        expect(p.dailyPrizes.displayedDay(DateTime.utc(2026, 9, 11)), 6);
-        expect(p.dailyPrizes.nextDay, 7);
+  test('daily streak continues past day five on consecutive days', () async {
+    for (final platform in [false, true]) {
+      final p = PlayerProfile(rewardTime: () async => DateTime.now().toUtc());
+      for (var i = 0; i < 4; i++) {
+        await p.claimDailyPrize(now: DateTime.utc(2026, 9, 1 + i));
       }
-    },
-  );
+      expect(p.wallet, 70);
+      await p.claimDailyPrize(
+        now: DateTime.utc(2026, 9, 5),
+        platform: platform,
+      );
+      expect(
+        platform
+            ? p.ownedPlatforms.contains(PlatformStyle.copper)
+            : p.ownedBalls.contains(BallCosmetic.coral),
+        isTrue,
+      );
+      expect(p.selectedBall, BallCosmetic.steel);
+      expect(p.selectedPlatform, PlatformStyle.classic);
+      expect(p.dailyPrizes.displayedDay(DateTime.utc(2026, 9, 5)), 5);
+      expect(p.dailyPrizes.nextDay, 6);
+      expect(p.dailyPrizes.displayedDay(DateTime.utc(2026, 9, 6)), 6);
+      expect(
+        await p.claimDailyPrize(now: DateTime.utc(2026, 9, 6)),
+        '10 coins',
+      );
+      expect(p.dailyPrizes.displayedDay(DateTime.utc(2026, 9, 6)), 6);
+      expect(p.dailyPrizes.nextDay, 7);
+    }
+  });
 
   test(
     'owned gear is skipped and completed collection receives coins',
@@ -277,7 +276,7 @@ void main() {
       expect(restored.dailyPrizes.displayedDay(date), count);
       expect(
         restored.dailyPrizes.displayedDay(date.add(const Duration(days: 4))),
-        count + 1,
+        1,
       );
       final decoded = ProgressBackup.decode(
         ProgressBackup.encode(restored),

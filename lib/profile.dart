@@ -19,6 +19,7 @@ import 'levels.dart';
 import 'rewards.dart';
 import 'onboarding.dart';
 import 'daily_prizes.dart';
+import 'winter_event.dart';
 import 'reward_clock.dart';
 import 'achievements.dart';
 import 'survival_upgrades.dart';
@@ -28,6 +29,7 @@ class PlayerProfile {
   PlayerProfile({
     this.unlimitedCoins = false,
     this.rewardTime = fetchRewardTime,
+    this.eventClock = DateTime.now,
     this.temporaryLevelAccess =
         !kReleaseMode &&
         const bool.fromEnvironment(
@@ -38,6 +40,19 @@ class PlayerProfile {
 
   final bool unlimitedCoins;
   final Future<DateTime> Function() rewardTime;
+  final DateTime Function() eventClock;
+  DateTime get winterNow =>
+      hasVerifiedRewardTime ? dailyRewardNow : eventClock().toUtc();
+  bool get winterEventActive => WinterEvent.activeAt(winterNow);
+  Future<bool> claimWinterGift() async {
+    if (!winterEventActive || ownedBalls.contains(BallCosmetic.snowGlobe))
+      return false;
+    ownedBalls.add(BallCosmetic.snowGlobe);
+    onAnalyticsEvent?.call('winter_gift_claimed', {'event_id': WinterEvent.id});
+    await saveEconomy();
+    return true;
+  }
+
   DateTime? _verifiedRewardTime;
   final Stopwatch _rewardElapsed = Stopwatch();
   bool rewardTimeUnavailable = false;
@@ -45,6 +60,7 @@ class PlayerProfile {
 
   DateTime get dailyRewardNow =>
       _verifiedRewardTime?.add(_rewardElapsed.elapsed) ??
+      dailyPrizes.lastVisit ??
       dailyPrizes.lastClaim ??
       DateTime.utc(1970);
   bool get hasVerifiedRewardTime => _verifiedRewardTime != null;
@@ -62,10 +78,17 @@ class PlayerProfile {
       // Repair future dates saved by older versions without granting another
       // prize today or resetting the player's accumulated reward count.
       final today = DailyChallenge.day(date);
+      var changed = false;
       if (dailyPrizes.lastClaim?.isAfter(today) ?? false) {
         dailyPrizes.lastClaim = today;
-        await saveEconomy();
+        changed = true;
       }
+      if (dailyPrizes.lastVisit?.isAfter(today) ?? false) {
+        dailyPrizes.lastVisit = today;
+        changed = true;
+      }
+      if (dailyPrizes.recordVisit(date)) changed = true;
+      if (changed) await saveEconomy();
       return date;
     } catch (_) {
       rewardTimeUnavailable = true;
@@ -331,7 +354,9 @@ class PlayerProfile {
   BallCosmetic? get prizeBall {
     final choices =
         BallCosmetic.values
-            .where((b) => !b.purchaseOnly && !ownedBalls.contains(b))
+            .where(
+              (b) => !b.purchaseOnly && !b.seasonal && !ownedBalls.contains(b),
+            )
             .toList()
           ..sort((a, b) => a.cost.compareTo(b.cost));
     return choices.firstOrNull;
@@ -340,7 +365,10 @@ class PlayerProfile {
   PlatformStyle? get prizePlatform {
     final choices =
         PlatformStyle.values
-            .where((p) => !p.purchaseOnly && !ownedPlatforms.contains(p))
+            .where(
+              (p) =>
+                  !p.purchaseOnly && !p.seasonal && !ownedPlatforms.contains(p),
+            )
             .toList()
           ..sort((a, b) => a.cost.compareTo(b.cost));
     return choices.firstOrNull;
@@ -356,6 +384,7 @@ class PlayerProfile {
       // Explicit dates are used by deterministic tests only, never release builds.
       final date = (!kReleaseMode ? now : null) ?? await refreshRewardTime();
       if (date == null || !dailyPrizes.canClaim(date)) return null;
+      dailyPrizes.recordVisit(date);
       final day = dailyPrizes.nextDay;
       final String reward;
       var coinsPaid = 0;
@@ -387,6 +416,7 @@ class PlayerProfile {
       });
       _earned(coinsPaid, 'daily_prize');
       // Update before awaiting storage so rapid taps cannot claim twice.
+      dailyPrizes.streak = day;
       dailyPrizes.claimed++;
       dailyPrizes.lastClaim = DailyChallenge.day(date);
       await saveEconomy();
@@ -431,7 +461,21 @@ class PlayerProfile {
       game.finished &&
       !infiniteCoinsDoubled(game);
 
+  bool canDoubleMergeCoins(BalanceGame game) =>
+      game.started &&
+      game.merging &&
+      game.finished &&
+      game.lives <= 0 &&
+      !game.won &&
+      !game.practice &&
+      game.coinsCollected > 10 &&
+      !infiniteCoinsDoubled(game);
+
   bool doubleRunCoins(BalanceGame game) {
+    if (canDoubleMergeCoins(game)) {
+      bankCoins(game);
+      return _creditCoinDouble(game);
+    }
     if (!canDoubleLevelCoins(game)) return doubleInfiniteCoins(game);
     return _creditCoinDouble(game);
   }
@@ -464,6 +508,7 @@ class PlayerProfile {
   }
 
   bool selectBall(BallCosmetic ball) {
+    if (ball.seasonal && !ownedBalls.contains(ball)) return false;
     if (!ownedBalls.contains(ball)) {
       if (!canAfford(ball.cost)) return false;
       if (!unlimitedCoins) wallet -= ball.cost;
@@ -476,6 +521,7 @@ class PlayerProfile {
   }
 
   bool selectPlatform(PlatformStyle platform) {
+    if (platform.seasonal && !ownedPlatforms.contains(platform)) return false;
     if (!ownedPlatforms.contains(platform)) {
       if (!canAfford(platform.cost)) return false;
       if (!unlimitedCoins) wallet -= platform.cost;
@@ -765,6 +811,22 @@ class PlayerProfile {
   /// final [recordResult] supersedes it.
   int _pendingRuns = 0, _pendingBestScore = 0, _pendingBest = 0;
 
+  int _pendingMergeRuns = 0, _pendingMergeBest = 0, _pendingMergeHighest = 2;
+
+  Future<void> saveProvisionalMerge(BalanceGame game) {
+    if (game.merging &&
+        game.finished &&
+        _recordedRuns[game] != game.runSerial) {
+      bankCoins(game);
+      _pendingMergeRuns = 1;
+      if (game.score > _pendingMergeBest) _pendingMergeBest = game.score;
+      if (game.mergeRun.highest > _pendingMergeHighest) {
+        _pendingMergeHighest = game.mergeRun.highest;
+      }
+    }
+    return save();
+  }
+
   Future<void> saveProvisionalInfinite(BalanceGame game) {
     if (game.infinite &&
         game.finished &&
@@ -816,9 +878,26 @@ class PlayerProfile {
   );
 
   bool recordResult(BalanceGame game) {
+    if (game.winterChallenge) {
+      if (!game.finished || _recordedRuns[game] == game.runSerial) return false;
+      _recordedRuns[game] = game.runSerial;
+      if (game.won &&
+          game.completed == 10 &&
+          game.winterStartedAt != null &&
+          WinterEvent.activeAt(game.winterStartedAt!)) {
+        if (ownedPlatforms.add(PlatformStyle.candyCane)) {
+          onAnalyticsEvent?.call('winter_challenge_completed', {
+            'event_id': WinterEvent.id,
+          });
+          unawaited(saveEconomy());
+        }
+      }
+      return false;
+    }
     bankLevelStar(game);
     bankCoins(game);
     if (game.merging && game.finished) {
+      _pendingMergeRuns = 0;
       final improved = game.score > mergeBest;
       if (improved) mergeBest = game.score;
       if (game.mergeRun.highest > mergeHighest)
@@ -1016,9 +1095,17 @@ class PlayerProfile {
     if (_loadFailed) return;
     await saveEconomy();
     try {
-      await storage.setInt('gilt.merge.best', mergeBest);
-      await storage.setInt('gilt.merge.highest', mergeHighest);
-      await storage.setInt('gilt.merge.runs', mergeRuns);
+      await storage.setInt(
+        'gilt.merge.best',
+        mergeBest > _pendingMergeBest ? mergeBest : _pendingMergeBest,
+      );
+      await storage.setInt(
+        'gilt.merge.highest',
+        mergeHighest > _pendingMergeHighest
+            ? mergeHighest
+            : _pendingMergeHighest,
+      );
+      await storage.setInt('gilt.merge.runs', mergeRuns + _pendingMergeRuns);
       await storage.setInt('gilt.best', best);
       await storage.setInt('gilt.runs', runs);
       await storage.setInt(

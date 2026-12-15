@@ -15,12 +15,12 @@ const classicLevel99 = ClassicLevelDefinition(
     Hole(238, 62, target: 10),
     Hole(51, 405),
     Hole(308, 381),
-    Hole(116, 282),
+    Hole(115, 282),
     Hole(243, 254),
-    Hole(53, 231),
+    Hole(53, 229),
     Hole(115, 124),
     Hole(242, 104),
-    Hole(177, 67),
+    Hole(177, 63),
     // Final rehearsal banks.
     Hole(42, 453),
     Hole(120, 442),
@@ -28,12 +28,12 @@ const classicLevel99 = ClassicLevelDefinition(
     Hole(238, 437),
     Hole(318, 430),
     Hole(95, 404),
-    Hole(142, 383),
+    Hole(142, 390),
     Hole(231, 391),
     Hole(259, 380),
     Hole(
-      39,
-      322,
+      43,
+      330,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -53,7 +53,7 @@ const classicLevel99 = ClassicLevelDefinition(
         phase: 0.64,
       ),
     ),
-    Hole(139, 305),
+    Hole(146, 291),
     Hole(
       220,
       302,
@@ -68,7 +68,7 @@ const classicLevel99 = ClassicLevelDefinition(
     Hole(318, 304),
     Hole(
       45,
-      259,
+      267,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -79,8 +79,8 @@ const classicLevel99 = ClassicLevelDefinition(
     ),
     Hole(96, 241),
     Hole(
-      121,
-      254,
+      137,
+      247,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -89,7 +89,7 @@ const classicLevel99 = ClassicLevelDefinition(
         phase: 5.85,
       ),
     ),
-    Hole(269, 228),
+    Hole(269, 240),
     Hole(
       315,
       246,
@@ -102,8 +102,8 @@ const classicLevel99 = ClassicLevelDefinition(
       ),
     ),
     Hole(
-      122,
-      182,
+      121,
+      181,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -116,8 +116,8 @@ const classicLevel99 = ClassicLevelDefinition(
     Hole(315, 161),
     Hole(42, 110),
     Hole(69, 117),
-    Hole(146, 99),
-    Hole(209, 113),
+    Hole(132, 100),
+    Hole(224, 123),
     Hole(318, 114),
     Hole(78, 49),
     Hole(205, 50),

@@ -50,8 +50,8 @@ const classicLevel100 = ClassicLevelDefinition(
     ),
     Hole(213, 251),
     Hole(
-      238,
-      235,
+      249,
+      261,
       pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.2, phase: 1.03),
     ),
     Hole(
@@ -65,13 +65,13 @@ const classicLevel100 = ClassicLevelDefinition(
       pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.2, phase: 4.12),
     ),
     Hole(
-      151,
-      150,
+      126,
+      143,
       pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.2, phase: 5.87),
     ),
     Hole(
-      209,
-      151,
+      233,
+      147,
       pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.2, phase: 0.55),
     ),
     Hole(

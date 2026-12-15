@@ -755,35 +755,66 @@ class MenuGlass extends StatelessWidget {
     required this.tint,
     required this.child,
     this.radius = 16,
+    this.emphasis = 0,
   });
   final Color tint;
-  final double radius;
+  final double radius, emphasis;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final glass = Color.lerp(const Color(0xFF0C1C21), tint, .16)!;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: glass.withAlpha(140),
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: Color.lerp(Colors.white, tint, .4)!.withAlpha(55),
+    final glass = Color.lerp(
+      const Color(0xFF0C1C21),
+      tint,
+      .16,
+    )!.withAlpha(140);
+    final border = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: border,
+        boxShadow: [
+          if (emphasis > 0)
+            BoxShadow(
+              color: menuGold.withValues(alpha: .14 * emphasis),
+              blurRadius: 14 * emphasis,
+              offset: const Offset(0, 3),
             ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: border,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(glass, const Color(0xFF655136), emphasis)!,
+                  Color.lerp(glass, const Color(0xFF302F27), emphasis)!,
+                ],
+              ),
+              borderRadius: border,
+              border: Border.all(
+                color: Color.lerp(
+                  Color.lerp(Colors.white, tint, .4)!.withAlpha(55),
+                  menuGold,
+                  emphasis,
+                )!,
+                width: .8 + 1.2 * emphasis,
+              ),
+            ),
+            child: Material(color: Colors.transparent, child: child),
           ),
-          child: Material(color: Colors.transparent, child: child),
         ),
       ),
     );
   }
 }
 
-/// A mode button under Play: its icon, name, and the record or level
-/// it would continue.
+/// A persistent mode choice under Play, with its saved record or level and
+/// an explicit selected state for sighted and screen-reader users.
 class MenuModeTile extends StatelessWidget {
   const MenuModeTile({
     super.key,
@@ -793,14 +824,17 @@ class MenuModeTile extends StatelessWidget {
     required this.semanticLabel,
     required this.onPressed,
     required this.tint,
+    required this.emphasis,
     this.height = 64,
     this.badge = false,
+    this.selected = false,
   });
   final IconData icon;
   final String title, detail, semanticLabel;
+  final bool selected;
   final VoidCallback? onPressed;
   final Color tint;
-  final double height;
+  final double height, emphasis;
 
   /// A gold dot for something new, such as an unplayed daily board.
   final bool badge;
@@ -810,18 +844,18 @@ class MenuModeTile extends StatelessWidget {
     button: true,
     enabled: onPressed != null,
     label: semanticLabel,
-    // The label replaces the tile's texts, so the tap is announced here.
+    selected: selected,
     onTap: uiAction(context, onPressed),
     excludeSemantics: true,
     child: SizedBox(
       height: height,
       child: MenuGlass(
         tint: tint,
+        emphasis: emphasis,
         child: InkWell(
           onTap: uiAction(context, onPressed),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-            // Large text shrinks the whole label to the tile, never past it.
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Column(
@@ -829,19 +863,19 @@ class MenuModeTile extends StatelessWidget {
                 children: [
                   ShopHintIcon(
                     icon,
-                    size: height < 60 ? 18 : 21,
+                    size: 18 + 4 * emphasis,
                     available: badge,
-                    color: menuGold,
+                    color: Color.lerp(menuSceneryMuted, menuGold, emphasis),
                     hintLabel: '$title has something new',
                     hintKey: 'mode-tile-hint',
                   ),
-                  SizedBox(height: height < 60 ? 2 : 4),
+                  SizedBox(height: 2 + emphasis),
                   Text(
                     title,
                     style: TextStyle(
                       fontFamily: 'sans-serif',
-                      color: menuSceneryText,
-                      fontSize: 13,
+                      color: Color.lerp(menuSceneryText, menuGold, emphasis),
+                      fontSize: 12.5 + emphasis,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -849,8 +883,12 @@ class MenuModeTile extends StatelessWidget {
                     detail,
                     style: TextStyle(
                       fontFamily: 'sans-serif',
-                      color: menuSceneryMuted,
-                      fontSize: 11,
+                      color: Color.lerp(
+                        menuSceneryMuted,
+                        menuSceneryText,
+                        emphasis,
+                      ),
+                      fontSize: 10 + .5 * emphasis,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

@@ -51,12 +51,20 @@ enum PlatformStyle {
     20000,
     0xFFF4B6F0,
     5,
+  ),
+  candyCane(
+    'Candy Cane',
+    'Ivory, cranberry stripes and polished gold tips',
+    0,
+    0xFFF0D5C2,
+    0,
   );
 
-  bool get energized => index >= aurora.index;
+  bool get seasonal => this == candyCane;
+  bool get energized => index >= aurora.index && !seasonal;
 
   /// Premium tier: the most expensive coin rails, never given as a prize.
-  bool get purchaseOnly => index >= aether.index;
+  bool get purchaseOnly => index >= aether.index && !seasonal;
 
   const PlatformStyle(
     this.label,
@@ -73,5 +81,6 @@ enum PlatformStyle {
 /// Shop order, weakest first, by price. Also ranks strength, so the shop
 /// never suggests a weaker rail.
 final List<PlatformStyle> platformShopOrder = List.unmodifiable(
-  [...PlatformStyle.values]..sort((a, b) => a.cost.compareTo(b.cost)),
+  [...PlatformStyle.values.where((rail) => !rail.seasonal)]
+    ..sort((a, b) => a.cost.compareTo(b.cost)),
 );

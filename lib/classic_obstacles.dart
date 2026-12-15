@@ -46,7 +46,8 @@ class ClassicBumper {
   }
 }
 
-/// A harmless shutter. The lit countdown shows the next open/close transition.
+/// A harmless spring shutter. Closed bars rebound the ball; the lit countdown
+/// shows the next open/close transition.
 /// A closing shutter stays open for a ball already crossing it.
 class ClassicGate {
   const ClassicGate(
@@ -58,11 +59,12 @@ class ClassicGate {
     this.openSeconds = 4,
     this.phase = 0,
     this.warningSeconds = 1,
+    this.kick = 75,
   }) : assert(period > openSeconds),
        assert(openSeconds > warningSeconds),
        assert(warningSeconds > 0),
        assert(length > 0);
-  final double x, y, length, period, openSeconds, phase, warningSeconds;
+  final double x, y, length, period, openSeconds, phase, warningSeconds, kick;
   final bool vertical;
   static const thickness = 6.0;
 

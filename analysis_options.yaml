@@ -2,6 +2,7 @@ analyzer:
   exclude:
     - .tools/**
     - .pub-cache/**
+    - backend/node_modules/**
     - build/**
     - artifacts/**
     - ios/**

@@ -41,13 +41,13 @@ const classicLevel83 = ClassicLevelDefinition(
     Hole(234, 329),
     Hole(48, 264),
     Hole(
-      121,
-      204,
+      108,
+      223,
       pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.7, phase: 5.22),
     ),
     Hole(
-      145,
-      217,
+      159,
+      226,
       pulse: HolePulse(minSize: .65, maxSize: 1.65, period: 4.7, phase: 5.63),
     ),
     Hole(

@@ -70,29 +70,21 @@ class _DailyPrizeSheetState extends State<DailyPrizeSheet> {
         !p.hasVerifiedRewardTime ||
         p.rewardTimeUnavailable ||
         p.dailyPrizes.canClaim(now);
-    final day = ready ? p.dailyPrizes.nextDay : p.dailyPrizes.claimed;
+    final day = ready
+        ? p.dailyPrizes.nextDayAt(now)
+        : p.dailyPrizes.displayedDay(now);
     final firstDay =
         (day - 1) ~/ DailyPrizes.rewardInterval * DailyPrizes.rewardInterval +
         1;
     final tablet = usesWideStage(MediaQuery.sizeOf(context));
-    final heading = MenuHeading(
+    const heading = MenuHeading(
       'Daily prizes',
       eyebrow: 'COME BACK. COLLECT MORE.',
-      trailing: tablet
-          ? MenuBackButton(
-              icon: Icons.close_rounded,
-              tooltip: 'Close daily prizes',
-              onPressed: () => Navigator.pop(context),
-            )
-          : MenuIconButton(
-              icon: Icons.close,
-              tooltip: 'Close daily prizes',
-              onPressed: () => Navigator.pop(context),
-            ),
     );
     final days = <Widget>[
       const Text(
-        'A gift each day. Gear every 5 days. Missed days keep your progress.',
+        'Return each day to keep your streak. Every 5th daily prize unlocks gear. '
+        'Miss a day and restart at Day 1. A new day begins at midnight UTC.',
       ),
       const SizedBox(height: 16),
       for (var i = firstDay; i < firstDay + DailyPrizes.rewardInterval; i++)

@@ -26,6 +26,13 @@ class BallWorld {
   Color get ink => dark ? const Color(0xFFF0F6F5) : const Color(0xFF152F38);
 
   static BallWorld of(BallCosmetic ball) => switch (ball) {
+    BallCosmetic.snowGlobe => const BallWorld(
+      'Evergreen Night',
+      'Frosted pines beneath a quiet winter sky',
+      Color(0xFF102D38),
+      Color(0xFF285854),
+      Color(0xFFD0EDE3),
+    ),
     BallCosmetic.steel => const BallWorld(
       'Steel Atelier',
       'Midnight teal, soft light and brushed silver',

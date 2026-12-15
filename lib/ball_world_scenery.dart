@@ -1674,6 +1674,7 @@ class _Scenery {
           2,
         );
         wash(const Rect.fromLTWH(-100, -160, 540, 320), accent.withAlpha(45));
+      case BallCosmetic.snowGlobe:
       case BallCosmetic.aurora:
         stars(color(0xFFB4E4E7), 30);
         aurora(color(0xFF64F6C7), color(0xFF6D85E9));

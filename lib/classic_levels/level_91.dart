@@ -27,8 +27,8 @@ const classicLevel91 = ClassicLevelDefinition(
     // The scenic route banks.
     Hole(105, 435),
     Hole(
-      239,
-      416,
+      238,
+      410,
       motion: HoleMotion(
         path: HazardMotion.vertical,
         radiusX: 10,
@@ -76,7 +76,7 @@ const classicLevel91 = ClassicLevelDefinition(
     ),
     Hole(
       282,
-      219,
+      227,
       motion: HoleMotion(
         path: HazardMotion.vertical,
         radiusX: 10,
@@ -111,7 +111,7 @@ const classicLevel91 = ClassicLevelDefinition(
     Hole(175, 439),
     Hole(241, 450),
     Hole(
-      95,
+      94,
       346,
       motion: HoleMotion(
         path: HazardMotion.vertical,

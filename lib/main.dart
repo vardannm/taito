@@ -65,6 +65,10 @@ import 'responsive_layout.dart';
 import 'infinite_coin_chip.dart';
 import 'infinite_boss.dart';
 import 'device_orientation.dart';
+import 'winter_art.dart';
+import 'winter_event_sheet.dart';
+import 'ball_cosmetics.dart';
+import 'platforms.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -85,7 +89,11 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-  final profile = PlayerProfile();
+  // Explicit local device testing uses the isolated test economy. Release
+  // builds always boot the normal saved wallet, even if the define is present.
+  const deviceTestCoins =
+      !kReleaseMode && bool.fromEnvironment('GILT_DEVICE_TEST_COINS');
+  final profile = PlayerProfile(unlimitedCoins: deviceTestCoins);
   await profile.load();
   final cloudProgress = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
       ? CloudProgress(profile)
@@ -198,16 +206,22 @@ class _GameScreenState extends State<GameScreen>
   String? reviveError;
   String? coinDoubleError;
   bool get offeringRevive =>
-      game.canReviveInfinite && reviveAds.supported && !reviveDeclined;
+      (game.canReviveInfinite || game.canReviveMerge) &&
+      reviveAds.supported &&
+      !reviveDeclined;
   bool get offeringCoinDouble =>
       reviveAds.supported &&
       (profile.canDoubleInfiniteCoins(game) ||
+          profile.canDoubleMergeCoins(game) ||
           profile.canDoubleLevelCoins(game));
   final touch = [0.0, 0.0];
   final keyboard = [0.0, 0.0];
   late final Ticker ticker;
   Duration? previous;
   double accumulator = 0;
+  Timer? winterTimer;
+  bool _lastWinterActive = false;
+  bool get showWinterEntry => profile.winterEventActive && !tutorialActive;
   Timer? resumeTimer;
   int resumeSeconds = 0;
   UiAudio? _resumeAudio;
@@ -216,6 +230,7 @@ class _GameScreenState extends State<GameScreen>
   bool tutorialSheetOpen = false;
   final shopOriginKey = GlobalKey();
   final achievementsOriginKey = GlobalKey();
+  final dailyPrizesOriginKey = GlobalKey();
   final tutorialLevelsKey = GlobalKey();
   final tutorialDailyKey = GlobalKey();
   final tutorialPlayKey = GlobalKey();
@@ -331,6 +346,12 @@ class _GameScreenState extends State<GameScreen>
   @override
   void initState() {
     super.initState();
+    _lastWinterActive = profile.winterEventActive;
+    winterTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      final active = profile.winterEventActive;
+      if (mounted && active != _lastWinterActive)
+        setState(() => _lastWinterActive = active);
+    });
     unawaited(refreshDailyPrizeDate());
     profile.onAnalyticsEvent = analytics.record;
     loggedTutorialStep = profile.tutorial.step;
@@ -358,8 +379,9 @@ class _GameScreenState extends State<GameScreen>
     game.onInputStarted = () {
       tutorialRun?.configure();
       analytics.startRun(game);
-      if (game.mode == GameMode.classic) profile.classicLevel = game.level;
-      rememberPlayedMode(game.mode);
+      if (game.mode == GameMode.classic && !game.winterChallenge)
+        profile.classicLevel = game.level;
+      if (!game.winterChallenge) rememberPlayedMode(game.mode);
       unawaited(profile.save());
       playtest.record("run_started", {
         "mode": game.mode.name,
@@ -562,6 +584,7 @@ class _GameScreenState extends State<GameScreen>
       if (tutorialActive &&
           tutorialStep == TutorialStep.classicPlay &&
           game.mode == GameMode.classic &&
+          !game.winterChallenge &&
           game.level == 1) {
         advanceTutorial(TutorialStep.dailyChallenge);
       }
@@ -606,7 +629,8 @@ class _GameScreenState extends State<GameScreen>
     }
     setState(() {
       adBusy = false;
-      if (result == ReviveAdResult.earned && game.reviveInfinite()) {
+      if (result == ReviveAdResult.earned &&
+          (game.merging ? game.reviveMerge() : game.reviveInfinite())) {
         reviveDeclined = true;
         observedLives = game.lives;
         heartEffects.clear();
@@ -619,7 +643,9 @@ class _GameScreenState extends State<GameScreen>
         frame.value++;
       } else {
         reviveError = result == ReviveAdResult.dismissed
-            ? 'Finish watching the ad to earn your extra heart.'
+            ? (game.merging
+                  ? 'Finish watching the ad to continue your snake.'
+                  : 'Finish watching the ad to earn your extra heart.')
             : 'No ad available right now. Try again or end the run.';
       }
     });
@@ -723,11 +749,16 @@ class _GameScreenState extends State<GameScreen>
   ControlMode controlForMode(GameMode mode) =>
       tutorialControl ?? profile.controlMode;
 
-  void start(GameMode mode, {DateTime? challengeDate}) => setState(() {
+  void start(
+    GameMode mode, {
+    DateTime? challengeDate,
+    bool winterChallenge = false,
+  }) => setState(() {
+    if (winterChallenge && !profile.winterEventActive) return;
     if (adBusy) return;
     // Practice remains an internal lesson simulation, never a player mode.
     if (mode == GameMode.practice) return;
-    rememberPlayedMode(mode);
+    if (!winterChallenge) rememberPlayedMode(mode);
     if (game.finished) recordFinalResult();
     reviveDeclined = false;
     reviveError = null;
@@ -738,12 +769,13 @@ class _GameScreenState extends State<GameScreen>
       return;
     }
     if (mode == GameMode.classic &&
+        !winterChallenge &&
         !profile.isClassicLevelUnlocked(profile.classicLevel)) {
       unawaited(selectLevel());
       return;
     }
     final index = arcadeModes.indexOf(mode);
-    if (index >= 0) {
+    if (index >= 0 && !winterChallenge) {
       carouselKey.currentState?.jumpTo(index);
       selectedMode = index;
     }
@@ -775,12 +807,17 @@ class _GameScreenState extends State<GameScreen>
     game.start(
       gameMode: mode,
       levelNumber: profile.classicLevel,
-      challengeDate: challengeDate,
+      challengeDate: winterChallenge ? profile.winterNow : challengeDate,
+      winterChallenge: winterChallenge,
       waitForInput:
           tutorialActive &&
           tutorialStep == TutorialStep.classicPlay &&
           mode == GameMode.classic,
     );
+    if (winterChallenge) {
+      game.cosmetic = BallCosmetic.snowGlobe;
+      game.platformStyle = PlatformStyle.candyCane;
+    }
     tutorialRun = null;
     briefing = game.finale;
     analytics.selectMode(game.mode);
@@ -915,27 +952,63 @@ class _GameScreenState extends State<GameScreen>
     ),
   );
 
-  Future<void> showDaily() => trackScreen('daily_challenge', _showDailySheet);
+  Future<void> showWinterEvent() =>
+      trackScreen('winter_arcade', _showWinterEvent);
 
-  Future<void> _showDailySheet() {
+  Future<void> _showWinterEvent() async {
+    if (!showWinterEntry || adBusy || !game.waitingForInput) return;
+    final window = MediaQuery.sizeOf(context);
+    final play = window.width >= 600
+        ? await showDialog<bool>(
+            context: context,
+            builder: (context) => Dialog(
+              backgroundColor: const Color(0xFF0C2128),
+              insetPadding: const EdgeInsets.all(24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: SizedBox(
+                  width: 640,
+                  height: math.min(900, window.height - 48),
+                  child: WinterEventSheet(profile: profile),
+                ),
+              ),
+            ),
+          )
+        : await showModalBottomSheet<bool>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: const Color(0xFF0C2128),
+            builder: (context) => ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              child: SizedBox(
+                height: window.height * .94,
+                child: WinterEventSheet(profile: profile),
+              ),
+            ),
+          );
+    if (!mounted) return;
+    if (play == true && profile.winterEventActive) {
+      start(GameMode.classic, winterChallenge: true);
+    } else {
+      setState(() => prepareWorld(selectedMode));
+    }
+  }
+
+  Future<void> showDaily() {
     final date = DailyChallenge.day(DateTime.now());
-    return showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: menuBackground,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * .84,
-          child: DailyCard(
-            date: date,
-            profile: profile,
-            onPlay: () {
-              Navigator.pop(context);
-              start(GameMode.daily, challengeDate: date);
-            },
-          ),
-        ),
+    final viewport = MediaQuery.sizeOf(context);
+    return openPage(
+      '/daily_challenge',
+      pageOrigin(tutorialDailyKey, Offset(48, viewport.height - 48)),
+      (_) => DailyCard(
+        date: date,
+        profile: profile,
+        onPlay: () {
+          Navigator.pop(context);
+          start(GameMode.daily, challengeDate: date);
+        },
       ),
     );
   }
@@ -945,7 +1018,10 @@ class _GameScreenState extends State<GameScreen>
   Rect pageOrigin(GlobalKey key, Offset fallback) {
     final box = key.currentContext?.findRenderObject() as RenderBox?;
     return box != null && box.hasSize
-        ? box.localToGlobal(Offset.zero) & box.size
+        ? MatrixUtils.transformRect(
+            box.getTransformTo(null),
+            Offset.zero & box.size,
+          )
         : Rect.fromCenter(center: fallback, width: 48, height: 48);
   }
 
@@ -987,38 +1063,13 @@ class _GameScreenState extends State<GameScreen>
     if (mounted) setState(() {});
   }
 
-  Future<void> showDailyPrizes() =>
-      trackScreen('daily_prizes', _showDailyPrizes);
-
-  Future<void> _showDailyPrizes() async {
-    final size = MediaQuery.sizeOf(context);
-    if (usesWideStage(size)) {
-      await showDialog<void>(
-        context: context,
-        builder: (_) => Dialog(
-          backgroundColor: menuBackground,
-          clipBehavior: Clip.antiAlias,
-          insetPadding: const EdgeInsets.all(32),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: SizedBox(
-            key: const ValueKey('daily-prizes-dialog'),
-            width: 680,
-            height: math.min(960, size.height * .88),
-            child: DailyPrizeSheet(profile: profile),
-          ),
-        ),
-      );
-    } else {
-      await showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: menuBackground,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (_) => DailyPrizeSheet(profile: profile),
-      );
-    }
+  Future<void> showDailyPrizes() async {
+    final viewport = MediaQuery.sizeOf(context);
+    await openPage(
+      '/daily_prizes',
+      pageOrigin(dailyPrizesOriginKey, Offset(viewport.width - 80, 48)),
+      (_) => DailyPrizeSheet(profile: profile),
+    );
     if (mounted) setState(() {});
   }
 
@@ -1259,7 +1310,9 @@ class _GameScreenState extends State<GameScreen>
     if (game.finished) recordFinalResult();
     profile.bankLevelStar(game);
     profile.bankCoins(game);
-    final index = arcadeModes.indexOf(game.mode);
+    final index = game.winterChallenge
+        ? selectedMode
+        : arcadeModes.indexOf(game.mode);
     setState(() {
       returning = true;
       cancelResumeCountdown();
@@ -1302,7 +1355,9 @@ class _GameScreenState extends State<GameScreen>
       // The OS may end the process while in the background.
       unawaited(
         game.finished && offeringRevive && !adBusy
-            ? profile.saveProvisionalInfinite(game)
+            ? (game.merging
+                  ? profile.saveProvisionalMerge(game)
+                  : profile.saveProvisionalInfinite(game))
             : profile.save(),
       );
     }
@@ -1325,8 +1380,11 @@ class _GameScreenState extends State<GameScreen>
   @override
   void dispose() {
     cancelResumeCountdown();
+    winterTimer?.cancel();
     game.onInputStarted = null;
-    if (game.infinite && game.finished) recordFinalResult();
+    if ((game.infinite || game.merging || game.winterChallenge) &&
+        game.finished)
+      recordFinalResult();
     reviveAds.dispose();
     profile.bankLevelStar(game);
     profile.bankCoins(game);
@@ -1822,12 +1880,15 @@ class _GameScreenState extends State<GameScreen>
                                   Text(
                                     game.practice
                                         ? 'PRACTICE · ${formatRunTime(game.elapsed)}'
+                                        : game.winterChallenge
+                                        ? 'STARRY ASCENT · ${game.target.clamp(1, 10)}/10'
                                         : game.daily
                                         ? 'L${game.level} · TARGET ${game.target.clamp(1, 10)}/10 · ${formatRunTime(game.elapsed)}'
                                         : 'LEVEL ${game.level} · ${formatRunTime(game.elapsed)}',
                                     style: detail,
                                   ),
-                                if (game.mode == GameMode.classic)
+                                if (game.mode == GameMode.classic &&
+                                    !game.winterChallenge)
                                   Row(
                                     key: const ValueKey(
                                       'classic-bonus-star-status',
@@ -2107,7 +2168,9 @@ class _GameScreenState extends State<GameScreen>
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    game.mode == GameMode.classic
+                                    game.winterChallenge
+                                        ? 'STARRY ASCENT · ${formatRunTime(game.elapsed)}'
+                                        : game.mode == GameMode.classic
                                         ? 'LEVEL ${game.level} · ${formatRunTime(game.elapsed)}'
                                         : game.practice
                                         ? 'PRACTICE · ${formatRunTime(game.elapsed)}'
@@ -2116,7 +2179,8 @@ class _GameScreenState extends State<GameScreen>
                                     style: detail,
                                   ),
                                 ),
-                              if (game.mode == GameMode.classic)
+                              if (game.mode == GameMode.classic &&
+                                  !game.winterChallenge)
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Row(
@@ -2508,6 +2572,7 @@ class _GameScreenState extends State<GameScreen>
         !game.waitingForInput ||
         ModalRoute.of(context)?.isCurrent != true)
       return;
+    if (index == selectedMode) return;
     setState(() => prepareWorld(index));
   }
 
@@ -2581,7 +2646,15 @@ class _GameScreenState extends State<GameScreen>
           ),
         ),
         const SizedBox(width: 8),
+        if (showWinterEntry)
+          MenuQuietButton(
+            key: const ValueKey('winter-event-button'),
+            icon: Icons.ac_unit_rounded,
+            tooltip: 'Winter Arcade',
+            onPressed: showWinterEvent,
+          ),
         MenuQuietButton(
+          key: dailyPrizesOriginKey,
           icon: Icons.redeem_outlined,
           tooltip: 'Daily prizes',
           badge: profile.dailyPrizeAvailable,
@@ -2603,31 +2676,51 @@ class _GameScreenState extends State<GameScreen>
             child: FittedBox(
               fit: BoxFit.scaleDown,
               // Bold ROLL, thin gold RISE: the Montserrat wordmark.
-              child: Text.rich(
-                TextSpan(
+              child: InkWell(
+                onTap: showWinterEntry ? showWinterEvent : null,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextSpan(
-                      text: 'ROLL',
-                      style: TextStyle(
-                        color: menuSceneryText,
-                        fontWeight: FontWeight.w800,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: 'ROLL',
+                            style: TextStyle(
+                              color: menuSceneryText,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          TextSpan(
+                            text: 'RISE',
+                            style: TextStyle(
+                              color: menuGold,
+                              fontWeight: FontWeight.w200,
+                            ),
+                          ),
+                        ],
+                      ),
+                      semanticsLabel: 'ROLLRISE',
+                      style: const TextStyle(
+                        fontFamily: 'RollriseTitle',
+                        fontSize: 26,
+                        letterSpacing: 3,
+                        height: 1.15,
                       ),
                     ),
-                    TextSpan(
-                      text: 'RISE',
-                      style: TextStyle(
-                        color: menuGold,
-                        fontWeight: FontWeight.w200,
+                    if (showWinterEntry) ...[
+                      const SizedBox(height: 2),
+                      const Text(
+                        'WINTER ARCADE  ›',
+                        style: TextStyle(
+                          color: winterGold,
+                          fontSize: 9,
+                          letterSpacing: 2,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ),
-                semanticsLabel: 'ROLLRISE',
-                style: const TextStyle(
-                  fontFamily: 'RollriseTitle',
-                  fontSize: 26,
-                  letterSpacing: 3,
-                  height: 1.15,
                 ),
               ),
             ),
@@ -2637,32 +2730,44 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
-  /// The other two worlds. A tap puts a world on the card above.
+  /// The active mode grows into the row as its neighbors make room.
   Widget modeTiles(int selected, Color tint) {
     final height = compactMenu ? 54.0 : 64.0;
-    final tiles = <Widget>[
-      for (var mode = 0; mode < arcadeModes.length; mode++)
-        if (mode != selected)
-          MenuModeTile(
-            key: ValueKey('mode-$mode'),
-            icon: worldIcon(mode),
-            title: worldShortTitle(mode),
-            detail: worldTileDetail(mode),
-            semanticLabel:
-                'Choose ${worldTitle(mode)}, ${worldTileDetail(mode)}',
-            tint: tint,
-            height: height,
-            // The tutorial keeps its lessons on their own world.
-            onPressed: tutorialActive ? null : () => chooseWorld(mode),
-          ),
-    ];
-    return Row(
-      children: [
-        for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: tiles[i]),
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return SizedBox(
+      key: const ValueKey('mode-selector'),
+      height: height,
+      child: Row(
+        children: [
+          for (var mode = 0; mode < arcadeModes.length; mode++) ...[
+            if (mode > 0) const SizedBox(width: 8),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: mode == selected ? 1 : 0),
+              duration: reduced
+                  ? Duration.zero
+                  : const Duration(milliseconds: 360),
+              curve: const Cubic(.16, 1, .3, 1),
+              builder: (context, emphasis, _) => Expanded(
+                flex: (1000 + emphasis * 520).round(),
+                child: MenuModeTile(
+                  key: ValueKey('mode-$mode'),
+                  selected: mode == selected,
+                  emphasis: emphasis,
+                  icon: worldIcon(mode),
+                  title: worldShortTitle(mode),
+                  detail: worldTileDetail(mode),
+                  semanticLabel:
+                      'Choose ${worldTitle(mode)}, ${worldTileDetail(mode)}',
+                  tint: tint,
+                  height: height - 8 * (1 - emphasis),
+                  // The tutorial keeps its lessons on their own world.
+                  onPressed: tutorialActive ? null : () => chooseWorld(mode),
+                ),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -2730,7 +2835,7 @@ class _GameScreenState extends State<GameScreen>
     ),
   );
 
-  /// The Continue card's words and Play, then the other modes and the bar.
+  /// The Continue card's words and Play, then the mode selector and bottom bar.
   Widget menuFooter() {
     final index = selectedMode;
     final classic = arcadeModes[index] == GameMode.classic;
@@ -2947,6 +3052,22 @@ class _GameScreenState extends State<GameScreen>
                                   stage: backdropStage,
                                 ),
                               ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (profile.winterEventActive && chromeOpacity > 0)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: chromeOpacity,
+                          child: CustomPaint(
+                            key: const ValueKey('winter-menu-snow'),
+                            painter: WinterMenuPainter(
+                              animation: drift,
+                              stage: backdropStage,
+                              reducedMotion: reducedMotion,
                             ),
                           ),
                         ),
@@ -3313,14 +3434,18 @@ class _GameScreenState extends State<GameScreen>
                   ),
                   SizedBox(height: compact ? 8 : 12),
                   Text(
-                    '${game.score} points · ${game.metres}m',
+                    game.merging
+                        ? '${formatCompactScore(game.score)} points · Highest ${formatMergeNumber(game.mergeRun.highest)}'
+                        : '${game.score} points · ${game.metres}m',
                     style: label(brass),
                   ),
                   SizedBox(height: compact ? 10 : 16),
-                  const Text(
-                    'Watch an ad to continue with 1 heart.\nOne revive per run.',
+                  Text(
+                    game.merging
+                        ? 'Watch an ad to continue with the same snake.\nOne continue per run.'
+                        : 'Watch an ad to continue with 1 heart.\nOne revive per run.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: cream, height: 1.5),
+                    style: const TextStyle(color: cream, height: 1.5),
                   ),
                   if (reviveError != null)
                     Padding(
@@ -3361,7 +3486,11 @@ class _GameScreenState extends State<GameScreen>
                             )
                           : const Icon(Icons.play_circle_outline),
                       label: Text(
-                        adBusy ? 'Opening ad…' : 'Watch ad · +1 heart',
+                        adBusy
+                            ? 'Opening ad…'
+                            : game.merging
+                            ? 'Watch ad · Continue'
+                            : 'Watch ad · +1 heart',
                       ),
                     ),
                   ),
@@ -3401,13 +3530,32 @@ class _GameScreenState extends State<GameScreen>
 
   Widget boardOverlay() => offeringRevive
       ? reviveOffer()
-      : game.merging && game.finished
-      ? MergeResult(
-          run: game.mergeRun,
-          coinsEarned: game.coinsCollected,
-          newBest: newBest,
-          onRetry: () => start(GameMode.merge2048),
+      : game.winterChallenge && game.finished
+      ? WinterChallengeResult(
+          won: game.won,
+          profile: profile,
           onHome: home,
+          onRetry: profile.winterEventActive
+              ? () => start(GameMode.classic, winterChallenge: true)
+              : null,
+          onEquip: profile.selectedPlatform == PlatformStyle.candyCane
+              ? null
+              : () => setState(
+                  () => profile.selectPlatform(PlatformStyle.candyCane),
+                ),
+        )
+      : game.merging && game.finished
+      ? PopScope(
+          canPop: !adBusy,
+          child: MergeResult(
+            run: game.mergeRun,
+            coinsEarned: game.coinsCollected,
+            coinsDoubled: profile.infiniteCoinsDoubled(game),
+            coinDoubleOffer: offeringCoinDouble ? coinDoubleOffer() : null,
+            newBest: newBest,
+            onRetry: adBusy ? null : () => start(GameMode.merge2048),
+            onHome: adBusy ? null : home,
+          ),
         )
       : briefing
       ? FinaleBriefing(
@@ -3610,6 +3758,7 @@ class _GameScreenState extends State<GameScreen>
                                         start(
                                           game.mode,
                                           challengeDate: game.dailyDate,
+                                          winterChallenge: game.winterChallenge,
                                         );
                                       },
                                 cue: game.paused && _usesResumeCountdown
@@ -3667,17 +3816,24 @@ class _GameScreenState extends State<GameScreen>
                                 if (game.mode == GameMode.classic) {
                                   profile.selectClassicLevel(game.level);
                                 }
-                                start(game.mode, challengeDate: game.dailyDate);
+                                start(
+                                  game.mode,
+                                  challengeDate: game.dailyDate,
+                                  winterChallenge: game.winterChallenge,
+                                );
                               },
                             ),
                           // A paused run can be dropped for a fresh one in any mode.
-                          if (game.paused)
+                          if (game.paused &&
+                              (!game.winterChallenge ||
+                                  profile.winterEventActive))
                             pauseAction(
                               'RESTART RUN',
                               Icons.restart_alt_rounded,
                               () => start(
                                 game.mode,
                                 challengeDate: game.dailyDate,
+                                winterChallenge: game.winterChallenge,
                               ),
                             ),
                           if (tutorialActive &&

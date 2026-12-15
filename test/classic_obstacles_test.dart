@@ -57,7 +57,7 @@ void main() {
     );
   });
 
-  test('a fast drag stops against a shutter and crosses after it opens', () {
+  test('a fast drag rebounds from a shutter and crosses after it opens', () {
     final game = BalanceGame()..start(levelNumber: 86);
     game.setControlMode(ControlMode.twoFinger);
     final gate = game.gates.single;
@@ -69,7 +69,8 @@ void main() {
     game.dragPivot(1, -85);
     expect(game.gateOpen(gate), isFalse);
     game.step(1 / 120);
-    expect(game.ballY, closeTo(gate.y + 10, .2));
+    expect(game.ballY, closeTo(gate.y + 18, .2));
+    expect(game.event, GameEvent.bumper);
     expect(game.lives, 3);
     game.holeTime = gate.period - gate.phase + .1;
     game.step(1 / 120);
@@ -94,7 +95,7 @@ void main() {
       game.step(.1);
       expect(game.holeTime, time);
       game.setPaused(false);
-      game.ballX = 66;
+      game.ballX = gate.x - gate.length / 2 - 45;
       game.step(1 / 120);
       expect(game.gateOpen(gate), isFalse);
       expect(game.lives, 3);

@@ -151,7 +151,11 @@ Infinite hard encounters: from 2,400m, encounter sections increasingly alternate
 
 ## Number Merge
 
-Each finished run reaching a 2,048 ball or higher banks 30 coins once, including runs that end in a loss. The prize appears on the results screen and can be earned again on another run.
+Collect gold coins with the head ball: each pickup is worth 1–10 coins as the ball grows. Coins bank during play and remain saved after losing; reaching 2,048 does not award a separate flat prize.
+
+On supported mobile devices, losing offers one rewarded-ad continue per run. A completed ad preserves the snake, score, collected coins and run identity, clears falling numbers, and returns an approaching or failed gate to the top with its original requirement. Skipped or unavailable ads grant no continue and allow retrying or ending the run.
+
+Like Infinite, losing with more than 10 collected coins also offers a rewarded ad to double the final coin total once. Choosing this offer ends the run. The bonus pays only after the reward is earned, and skipped or unavailable ads preserve the saved coins and permit another attempt. A continued run can double its final total at its next loss. Desktop/web skip both offers.
 
 Choose **NUMBER MERGE** from the home screen. Steer the solid head ball into descending numbers. The largest value stays at the head of a translucent snake, with smaller values trailing downward. Values are sorted largest to smallest. Collecting another 2 with **32, 16, 8, 4, 2** combines all five matching powers into **64**.
 
@@ -497,3 +501,33 @@ Edit `lib/merge_difficulty.dart`, just like `lib/infinite_difficulty.dart`, then
 - `gateValueOffset`: power-of-two adjustment to the head-based requirement; 0 uses half the head, 1 uses the head (the current default), and 2 doubles it. Each gate still at least doubles the previous gate. The head still needs to be strictly greater than the gate.
 
 For an easier starting point, try `startSpeed = 24.0`, `speedPerDoubling = 2.0`, `maxSpeed = 50.0`, `waveSpacing = 140.0`, `dangerChance = 0.5`, and `gateValueOffset = -1`. Increasing `gateInterval` raises the minimum score gap; gate numbers follow the main ball independently. Supported ranges are documented beside each setting and checked by assertions in debug/test builds.
+
+
+## Winter Arcade 2026
+
+The holiday menu is active from 14 December 2026 through 7 January 2027 UTC.
+`WinterEvent.endsAt` is the exclusive cutoff: 8 January at 00:00 UTC. The menu
+checks the boundary while open and on resume. Snowfall, evergreen trim, the event
+entry, new gift claims and new challenge starts disappear after the cutoff.
+Reduced motion freezes the decorative snow and cosmetic previews.
+
+The event gives a free Snow Globe ball and awards the Candy Cane platform for
+finishing Starry Ascent, a ten-target tree board with spring bumpers and timed
+bars. These two cosmetics have no score or magnet bonus. Challenge runs have
+separate result handling, so they do not earn Classic stars, advance the campaign,
+or replace a Daily record. An eligible run started before the cutoff can finish
+and award its keepsake afterward. Owned winter gear stays in the shop and in
+normal saves and backups after the event. Unowned seasonal gear is excluded from
+normal shop purchases and daily prizes. The dated event does not repeat in later
+years without a new edition.
+
+For temporary iPhone testing, `GILT_DEVICE_TEST_COINS=true` enables the isolated
+unlimited test economy and `GILT_UNLOCK_ALL_LEVELS=true` opens all 100 Classic
+levels without adding stars or completion records. Configure Xcode with:
+
+```sh
+flutter build ios --config-only --debug --dart-define=GILT_DEVICE_TEST_COINS=true --dart-define=GILT_UNLOCK_ALL_LEVELS=true
+```
+
+The normal wallet is separate, and release builds ignore these flags. Re-run the
+configuration command without the defines to return Debug builds to normal.

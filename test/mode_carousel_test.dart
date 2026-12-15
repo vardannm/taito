@@ -7,6 +7,7 @@ import 'package:balance_arcade/main.dart';
 import 'package:balance_arcade/ball_shop.dart';
 import 'package:balance_arcade/mode_carousel.dart';
 import 'package:balance_arcade/profile.dart';
+import 'package:balance_arcade/premium_menu.dart';
 import 'package:balance_arcade/rewards.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -48,6 +49,7 @@ void main() {
     'buttons pick every world, swipes never do, and previews never simulate',
     (tester) async {
       final game = await launch(tester, ControlMode.twoFinger);
+      await tester.pump(const Duration(milliseconds: 700));
       expect(
         tester
             .widget<PageView>(find.byType(PageView))
@@ -64,13 +66,33 @@ void main() {
         expect(game.score, 0);
         expect(game.level, 1);
         expect(tester.getCenter(find.byType(PivotBoard)).dx, closeTo(160, .01));
-        // The selected world is the Continue card; the others are tiles.
+        // The selector keeps its order and marks exactly one active world.
         for (var other = 0; other < arcadeModes.length; other++) {
+          expect(find.byKey(ValueKey('mode-$other')), findsOneWidget);
+          final rect = tester.getRect(find.byKey(ValueKey('mode-$other')));
+          final active = tester.getRect(find.byKey(ValueKey('mode-$index')));
+          if (other != index) {
+            expect(active.width, greaterThan(rect.width * 1.4));
+            expect(active.height, greaterThan(rect.height));
+          }
+          if (other > 0) {
+            final previous = tester.getRect(
+              find.byKey(ValueKey('mode-${other - 1}')),
+            );
+            expect(rect.left - previous.right, closeTo(8, .01));
+          }
           expect(
-            find.byKey(ValueKey('mode-$other')),
-            other == index ? findsNothing : findsOneWidget,
+            tester
+                .widget<MenuModeTile>(find.byKey(ValueKey('mode-$other')))
+                .selected,
+            other == index,
           );
         }
+        final serial = game.runSerial, epoch = game.inputEpoch;
+        await tester.tap(find.byKey(ValueKey('mode-$index')));
+        await tester.pump();
+        expect(game.runSerial, serial);
+        expect(game.inputEpoch, epoch);
         // Daily lives in the bottom bar, beside Shop and Achievements.
         final daily = tester.getRect(find.byKey(const ValueKey('mode-daily')));
         final shop = tester.getRect(find.byKey(const ValueKey('board-shop')));
@@ -83,6 +105,24 @@ void main() {
         }
         expect(tester.takeException(), isNull);
       }
+      // The new choice expands through intermediate widths, pushing its
+      // neighbors rather than snapping or drawing over their hit targets.
+      final resting = tester
+          .getSize(find.byKey(const ValueKey('mode-1')))
+          .width;
+      await tester.tap(find.byKey(const ValueKey('mode-1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 90));
+      final growing = tester
+          .getSize(find.byKey(const ValueKey('mode-1')))
+          .width;
+      expect(growing, greaterThan(resting));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.getSize(find.byKey(const ValueKey('mode-1'))).width,
+        greaterThan(growing),
+      );
+      expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -97,7 +137,7 @@ void main() {
     expect(game.waitingForInput, isTrue);
     expect(find.byKey(const ValueKey('start-control-prompt')), findsNothing);
     expect(find.text('Number Merge'), findsOneWidget);
-    expect(find.byKey(const ValueKey('mode-2')), findsNothing);
+    expect(find.byKey(const ValueKey('mode-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('mode-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('menu-play')), findsOneWidget);
     // Classic shows its level list before anything starts.
@@ -129,7 +169,7 @@ void main() {
     expect(game.mode, GameMode.classic);
     expect(game.waitingForInput, isTrue);
     expect(find.byKey(const ValueKey('choose-level')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mode-1')), findsNothing);
+    expect(find.byKey(const ValueKey('mode-1')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -199,7 +239,7 @@ void main() {
           // The menu keeps the world just played on its Continue card.
           await swipe(tester, from: const Offset(200, 130));
           expect(carousel(tester).page, index);
-          expect(find.byKey(ValueKey('mode-$index')), findsNothing);
+          expect(find.byKey(ValueKey('mode-$index')), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox());
         },
@@ -228,7 +268,13 @@ void main() {
       isTrue,
     ); // Normal application opening always starts here.
     await selectWorld(tester, 1);
-    expect(find.text('Level 18'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('mode-1')),
+        matching: find.text('Level 18'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('PLAY LEVEL 18'), findsOneWidget);
     await startWorld(tester);
     expect(game.level, 18);
@@ -441,6 +487,19 @@ void main() {
         tester.getSemantics(find.byKey(const ValueKey('mode-0'))),
         matchesSemantics(
           label: 'Choose Infinite, Endless',
+          hasSelectedState: true,
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('mode-2'))),
+        matchesSemantics(
+          label: 'Choose Number Merge, New',
+          hasSelectedState: true,
+          isSelected: true,
           isButton: true,
           hasEnabledState: true,
           isEnabled: true,

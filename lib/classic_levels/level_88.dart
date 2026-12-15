@@ -23,18 +23,18 @@ const classicLevel88 = ClassicLevelDefinition(
     // Sideways hourglass banks.
     Hole(45, 453),
     Hole(107, 429),
-    Hole(138, 433),
+    Hole(141, 444),
     Hole(169, 446),
     Hole(200, 443),
     Hole(228, 427),
     Hole(314, 448),
     Hole(49, 402),
     Hole(79, 385),
-    Hole(112, 331),
+    Hole(108, 338),
     Hole(192, 383),
     Hole(
-      214,
-      365,
+      211,
+      349,
       motion: HoleMotion(
         path: HazardMotion.vertical,
         radiusX: 10,
@@ -47,7 +47,7 @@ const classicLevel88 = ClassicLevelDefinition(
     Hole(271, 352),
     Hole(300, 354),
     Hole(
-      102,
+      101,
       298,
       motion: HoleMotion(
         path: HazardMotion.vertical,
@@ -57,10 +57,10 @@ const classicLevel88 = ClassicLevelDefinition(
         phase: 0.28,
       ),
     ),
-    Hole(222, 276),
+    Hole(222, 290),
     Hole(
-      253,
-      269,
+      254,
+      281,
       motion: HoleMotion(
         path: HazardMotion.vertical,
         radiusX: 10,
@@ -73,7 +73,7 @@ const classicLevel88 = ClassicLevelDefinition(
     Hole(74, 199),
     Hole(
       123,
-      188,
+      189,
       motion: HoleMotion(
         path: HazardMotion.vertical,
         radiusX: 10,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:balance_arcade/board_painter.dart';
 import 'package:balance_arcade/main.dart';
+import 'package:balance_arcade/premium_menu.dart';
 import 'package:balance_arcade/one_finger_controls.dart';
 
 Future<void> openClassicLevels(WidgetTester tester) async {
@@ -12,10 +13,11 @@ Future<void> openClassicLevels(WidgetTester tester) async {
 }
 
 /// Puts world [index] on the menu's Continue card by tapping its mode tile.
-/// The world already there has no tile.
+/// The active tile stays visible; tapping it preserves the prepared run.
 Future<void> selectWorld(WidgetTester tester, int index) async {
   final tile = find.byKey(ValueKey('mode-$index'));
-  if (tile.evaluate().isEmpty) return;
+  if (tile.evaluate().isEmpty || tester.widget<MenuModeTile>(tile).selected)
+    return;
   await tester.tap(tile);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));

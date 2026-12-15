@@ -71,3 +71,15 @@ hazard cycles and verifies quiet intervals. These spatial checks do not measure
 human completion times or guarantee that a route feels comfortable on a phone.
 
 Mode previews draw the current level data directly; no PNG regeneration is needed.
+
+Levels 81–100 combine soft blue bumpers with timed spring shutters. A closed
+shutter rebounds the ball toward its nearest end and gives the platform a short
+recoil, with the same harmless spring sound as a bumper. Its spring pattern and
+hit pulse signal the bounce. Open and occupied crossings retain their existing
+countdown and hold-open behavior. Set `ClassicGate.kick` to tune rebound strength.
+
+Levels 80–100 keep moving and breathing holes separated over their complete
+movement and maximum-size envelopes, including permanent roaming holes. The
+spacing regression in `test/late_classic_obstacles_test.dart` checks every pair
+involving an animated hole, independent of animation phase. Keep those gaps when
+editing traps; preserve numbered targets and recheck buffered routes.

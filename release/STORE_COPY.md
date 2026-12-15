@@ -1,6 +1,6 @@
 # Rollrise — App Store copy
 
-Prepared 2026-10-18 from version 0.13.6+24 source. Not submitted.
+Updated 2026-12-15 for version 0.13.8 (27). Draft update copy; not submitted.
 
 ## Name
 
@@ -12,7 +12,7 @@ Balance, dodge, merge & climb
 
 ## Promotional text
 
-A little tilt. A lot of nerve. Master 80 Classic levels, climb through changing hazards, face bosses, and keep the numbers rolling in Number Merge.
+A little tilt. A lot of nerve. Master 100 Classic levels, climb through changing hazards, face bosses, and keep the numbers rolling in Number Merge.
 
 ## Description
 
@@ -20,7 +20,7 @@ One ball. A moving platform. One more try.
 
 Rollrise turns a simple balancing act into an arcade challenge. Lift and tilt your platform, control the ball's momentum, and find your opening. Every small movement matters.
 
-MASTER 80 CLASSIC LEVELS
+MASTER 100 CLASSIC LEVELS
 Guide the ball into ten numbered targets in order. Discover new routes, read moving holes and laser lanes, and stay clear of watchful spider territories. Familiar skills return in new combinations as the campaign grows more demanding.
 
 FIND YOUR FLOW IN INFINITE
@@ -45,7 +45,11 @@ physics,ball,tilt,reflex,skill,puzzle,numbers,merge,endless,platform,casual,chal
 
 ## What’s New (for an update)
 
-Classic has a smoother progression across 80 levels, with gentler introductions, more varied routes, returning hazards, and new combinations of familiar skills.
+- Explore 100 Classic levels, with spring bars and improved moving-hole spacing in the final chapters.
+- Continue a Number Merge run with an optional rewarded ad, or double its collected coins after losing.
+- Enjoy a clearer mode selector and consistent Daily page navigation.
+- Keep your Daily prize streak by returning each day; missing a day starts a new streak.
+- Celebrate Winter Arcade with a snowy menu, two festive keepsakes, and the Starry Ascent challenge through January 7, 2027 (UTC). Earned keepsakes stay yours after the event.
 
 ## Deliverables
 

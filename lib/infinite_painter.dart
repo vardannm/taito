@@ -182,7 +182,9 @@ ComboMotif comboMotif(BallCosmetic ball) => switch (ball) {
   BallCosmetic.coral || BallCosmetic.pearl => ComboMotif.bubbles,
   BallCosmetic.neon => ComboMotif.rain,
   BallCosmetic.nova || BallCosmetic.phoenix => ComboMotif.embers,
-  BallCosmetic.aurora || BallCosmetic.comet => ComboMotif.snow,
+  BallCosmetic.aurora ||
+  BallCosmetic.comet ||
+  BallCosmetic.snowGlobe => ComboMotif.snow,
   BallCosmetic.nebula ||
   BallCosmetic.quasar ||
   BallCosmetic.singularity ||

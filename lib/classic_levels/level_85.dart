@@ -27,10 +27,10 @@ const classicLevel85 = ClassicLevelDefinition(
     Hole(138, 429),
     Hole(230, 431),
     Hole(309, 447),
-    Hole(94, 316),
+    Hole(86, 324),
     Hole(
-      115,
-      294,
+      112,
+      293,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -39,10 +39,10 @@ const classicLevel85 = ClassicLevelDefinition(
         phase: 0.35,
       ),
     ),
-    Hole(141, 281),
+    Hole(136, 260),
     Hole(
-      152,
-      254,
+      162,
+      290,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -52,8 +52,8 @@ const classicLevel85 = ClassicLevelDefinition(
       ),
     ),
     Hole(
-      208,
-      249,
+      243,
+      219,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -62,12 +62,12 @@ const classicLevel85 = ClassicLevelDefinition(
         phase: 0.53,
       ),
     ),
-    Hole(217, 278),
+    Hole(218, 277),
     Hole(242, 292),
     Hole(47, 214),
     Hole(
-      56,
-      184,
+      60,
+      176,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -85,10 +85,10 @@ const classicLevel85 = ClassicLevelDefinition(
     Hole(93, 75),
     Hole(142, 69),
     Hole(311, 61),
-    Hole(119, 338),
+    Hole(116, 339),
     Hole(
-      265,
-      266,
+      269,
+      262,
       motion: HoleMotion(
         path: HazardMotion.circle,
         radiusX: 10,
@@ -97,7 +97,7 @@ const classicLevel85 = ClassicLevelDefinition(
         phase: 1.38,
       ),
     ),
-    Hole(118, 257),
+    Hole(112, 251),
   ],
   bumpers: [
     ClassicBumper(129, 373, radius: 18),

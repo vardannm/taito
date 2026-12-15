@@ -91,8 +91,14 @@ void main() {
 
     check(ballShopOrder, (b) => b.cost, (b) => b.purchaseOnly);
     check(platformShopOrder, (p) => p.cost, (p) => p.purchaseOnly);
-    expect(ballShopOrder.toSet(), BallCosmetic.values.toSet());
-    expect(platformShopOrder.toSet(), PlatformStyle.values.toSet());
+    expect(
+      ballShopOrder.toSet(),
+      BallCosmetic.values.where((ball) => !ball.seasonal).toSet(),
+    );
+    expect(
+      platformShopOrder.toSet(),
+      PlatformStyle.values.where((rail) => !rail.seasonal).toSet(),
+    );
   });
 
   testWidgets('shop dot clears on return and gear shares one screen', (

@@ -57,6 +57,14 @@ enum BallCosmetic {
     0xFFF6B6F5,
     0,
     6.5,
+  ),
+  snowGlobe(
+    'Snow Globe',
+    'A tiny evergreen inside drifting winter snow',
+    0,
+    0xFFA8E2E4,
+    0,
+    0,
   );
 
   const BallCosmetic(
@@ -72,7 +80,8 @@ enum BallCosmetic {
   final double scoreBonus;
 
   /// Premium tier: the most expensive coin gear, never given as a prize.
-  bool get purchaseOnly => index >= aether.index;
+  bool get seasonal => this == snowGlobe;
+  bool get purchaseOnly => index >= aether.index && !seasonal;
 
   /// Permanent Infinite collection radius. Zero means contact collection only.
   double get magnetRadius => switch (this) {
@@ -116,13 +125,14 @@ enum BallCosmetic {
     chronosphere,
     genesis,
   ].contains(this);
-  bool get premium => index >= plasma.index;
+  bool get premium => index >= plasma.index && !seasonal;
 }
 
 /// Shop order, weakest first, by price. Also ranks strength, so the shop
 /// never suggests a weaker ball.
 final List<BallCosmetic> ballShopOrder = List.unmodifiable(
-  [...BallCosmetic.values]..sort((a, b) => a.cost.compareTo(b.cost)),
+  [...BallCosmetic.values.where((ball) => !ball.seasonal)]
+    ..sort((a, b) => a.cost.compareTo(b.cost)),
 );
 
 String formatBoost(double value) =>

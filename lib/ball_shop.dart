@@ -29,6 +29,16 @@ class BallShop extends StatefulWidget {
 
 class _BallShopState extends State<BallShop>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  List<BallCosmetic> get _ballOptions => [
+    ...ballShopOrder,
+    if (widget.profile.ownedBalls.contains(BallCosmetic.snowGlobe))
+      BallCosmetic.snowGlobe,
+  ];
+  List<PlatformStyle> get _platformOptions => [
+    ...platformShopOrder,
+    if (widget.profile.ownedPlatforms.contains(PlatformStyle.candyCane))
+      PlatformStyle.candyCane,
+  ];
   bool adLoading = false;
   String? adStatus;
   Future<void> watchShopAd() async {
@@ -77,12 +87,10 @@ class _BallShopState extends State<BallShop>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    ballIndex = guiding
-        ? 0
-        : ballShopOrder.indexOf(widget.profile.selectedBall);
+    ballIndex = guiding ? 0 : _ballOptions.indexOf(widget.profile.selectedBall);
     platformIndex = guiding
         ? 0
-        : platformShopOrder.indexOf(widget.profile.selectedPlatform);
+        : _platformOptions.indexOf(widget.profile.selectedPlatform);
     balls = PageController(initialPage: ballIndex);
     platforms = PageController(initialPage: platformIndex);
     revealExample();
@@ -198,14 +206,14 @@ class _BallShopState extends State<BallShop>
   }
 
   Widget ballShowcase({double? previewHeight}) {
-    final p = widget.profile, ball = ballShopOrder[ballIndex];
+    final p = widget.profile, ball = _ballOptions[ballIndex];
     final owned = p.ownedBalls.contains(ball);
     return ShopShowcase(
       key: const ValueKey('ball-showcase'),
       title: 'BALLS',
       previewHeight: previewHeight,
       index: ballIndex,
-      count: ballShopOrder.length,
+      count: _ballOptions.length,
       name: ball.label,
       subtitle: '${BallWorld.of(ball).name} · World included',
       bonus: ball.scoreBonus,
@@ -217,7 +225,7 @@ class _BallShopState extends State<BallShop>
       onBrowse: (index) => browse(balls, index),
       onChanged: (index) => setState(() => ballIndex = index),
       itemBuilder: (context, index) => ShopBallArtwork(
-        ball: ballShopOrder[index],
+        ball: _ballOptions[index],
         animation: MediaQuery.disableAnimationsOf(context) ? null : preview,
       ),
       magnet: ball.magnetRadius > 0
@@ -236,13 +244,13 @@ class _BallShopState extends State<BallShop>
   }
 
   Widget platformShowcase() {
-    final p = widget.profile, rail = platformShopOrder[platformIndex];
+    final p = widget.profile, rail = _platformOptions[platformIndex];
     final owned = p.ownedPlatforms.contains(rail);
     return ShopShowcase(
       key: const ValueKey('platform-showcase'),
       title: 'PLATFORMS',
       index: platformIndex,
-      count: platformShopOrder.length,
+      count: _platformOptions.length,
       name: rail.label,
       subtitle: rail.description,
       bonus: rail.scoreBonus,
@@ -255,7 +263,7 @@ class _BallShopState extends State<BallShop>
       onBrowse: (index) => browse(platforms, index),
       onChanged: (index) => setState(() => platformIndex = index),
       itemBuilder: (context, index) => ShopRailArtwork(
-        style: platformShopOrder[index],
+        style: _platformOptions[index],
         animation: MediaQuery.disableAnimationsOf(context) ? null : preview,
       ),
       action: action(

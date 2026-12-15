@@ -59,6 +59,40 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Daily expands from its tab and swipes back without starting', (
+    tester,
+  ) async {
+    final game = await launch(tester, ControlMode.oneFinger);
+    await tester.pump(const Duration(milliseconds: 700));
+    final tab = find.byKey(const ValueKey('mode-daily'));
+    final source = tester.getRect(tab);
+    final serial = game.runSerial;
+    await tester.tap(tab);
+    await tester.pump();
+    await tester.pump();
+    final surface = find.byKey(const ValueKey('shop-reveal-surface'));
+    expect(tester.getRect(surface), source);
+    await tester.pump(const Duration(milliseconds: 240));
+    expect(tester.getSize(surface).width, greaterThan(source.width));
+    expect(tester.getSize(surface).width, lessThan(320));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.getRect(surface), const Rect.fromLTWH(0, 0, 320, 568));
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(findTooltip('Back').hitTestable(), findsOneWidget);
+    await tester.drag(
+      find.byKey(const ValueKey('page-swipe-area')),
+      const Offset(160, 0),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(surface, findsNothing);
+    expect(game.runSerial, serial);
+    expect(game.waitingForInput, isTrue);
+    expect(game.controlHeld, isFalse);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('reduced motion opens immediately and system Back closes', (
     tester,
   ) async {

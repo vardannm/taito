@@ -102,20 +102,37 @@ void paintClassicObstacles(
       );
     }
     if (!open) {
-      canvas.drawLine(start, end, outline);
-      canvas.drawLine(start, end, rail);
-      // Dark diagonal stripes read as a physical barrier, never a laser.
-      for (var d = 8.0; d < gate.length - 6; d += 14) {
-        final p = start + direction * d;
-        final slash = gate.vertical ? const Offset(2, 3) : const Offset(3, 2);
+      final age = game.clock - game.lastBumperAt;
+      final hit =
+          game.lastBumperX == gate.x && game.lastBumperY == gate.y && age < .4;
+      if (hit && !reducedMotion) {
         canvas.drawLine(
-          p - slash,
-          p + slash,
+          start,
+          end,
           Paint()
-            ..color = dark.withValues(alpha: .6)
-            ..strokeWidth = 2,
+            ..color = blue.withValues(alpha: (1 - age / .4) * .5)
+            ..strokeWidth = ClassicGate.thickness + 6 + age * 24
+            ..strokeCap = StrokeCap.round,
         );
       }
+      canvas.drawLine(start, end, outline);
+      canvas.drawLine(start, end, rail);
+      // Repeat the bumper's spring motif along the bar to signal rebound.
+      final normal = gate.vertical ? const Offset(1, 0) : const Offset(0, 1);
+      final spring = Path()..moveTo(start.dx, start.dy);
+      for (var d = 8.0, i = 0; d < gate.length - 6; d += 8, i++) {
+        final p = start + direction * d + normal * (i.isEven ? -2 : 2);
+        spring.lineTo(p.dx, p.dy);
+      }
+      spring.lineTo(end.dx, end.dy);
+      canvas.drawPath(
+        spring,
+        Paint()
+          ..color = dark.withValues(alpha: .75)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeJoin = StrokeJoin.round,
+      );
     } else {
       canvas.drawLine(start, start + direction * 10, outline);
       canvas.drawLine(end - direction * 10, end, outline);

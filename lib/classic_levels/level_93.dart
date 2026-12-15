@@ -14,8 +14,8 @@ const classicLevel93 = ClassicLevelDefinition(
     Hole(238, 65, target: 9),
     Hole(105, 101, target: 10),
     Hole(112, 350),
-    Hole(250, 392),
-    Hole(125, 286),
+    Hole(259, 406),
+    Hole(138, 277),
     Hole(236, 236),
     Hole(138, 186),
     Hole(220, 150),
@@ -25,13 +25,13 @@ const classicLevel93 = ClassicLevelDefinition(
     // Bank shot alley banks.
     Hole(42, 446),
     Hole(120, 438),
-    Hole(215, 415),
+    Hole(214, 421),
     Hole(240, 428),
     Hole(319, 437),
     Hole(70, 376),
     Hole(
-      226,
-      379,
+      222,
+      383,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -43,8 +43,8 @@ const classicLevel93 = ClassicLevelDefinition(
     Hole(284, 397),
     Hole(315, 396),
     Hole(
-      118,
-      313,
+      117,
+      312,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -54,7 +54,7 @@ const classicLevel93 = ClassicLevelDefinition(
       ),
     ),
     Hole(
-      122,
+      128,
       239,
       motion: HoleMotion(
         path: HazardMotion.oval,
@@ -64,7 +64,7 @@ const classicLevel93 = ClassicLevelDefinition(
         phase: 5.08,
       ),
     ),
-    Hole(240, 350),
+    Hole(240, 347),
     Hole(
       227,
       298,
@@ -77,8 +77,8 @@ const classicLevel93 = ClassicLevelDefinition(
       ),
     ),
     Hole(
-      39,
-      272,
+      41,
+      283,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -89,7 +89,7 @@ const classicLevel93 = ClassicLevelDefinition(
     ),
     Hole(
       77,
-      246,
+      243,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -104,7 +104,7 @@ const classicLevel93 = ClassicLevelDefinition(
     Hole(115, 160),
     Hole(
       226,
-      180,
+      188,
       motion: HoleMotion(
         path: HazardMotion.oval,
         radiusX: 10,
@@ -113,8 +113,8 @@ const classicLevel93 = ClassicLevelDefinition(
         phase: 5.49,
       ),
     ),
-    Hole(251, 161),
-    Hole(228, 119),
+    Hole(261, 156),
+    Hole(240, 130),
     Hole(258, 111),
     Hole(88, 51),
     Hole(115, 60),

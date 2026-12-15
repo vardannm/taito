@@ -29,10 +29,10 @@ const classicLevel86 = ClassicLevelDefinition(
     Hole(237, 444),
     Hole(290, 456),
     Hole(319, 456),
-    Hole(89, 382),
+    Hole(85, 389),
     Hole(
-      121,
-      376,
+      112,
+      364,
       motion: HoleMotion(
         path: HazardMotion.horizontal,
         radiusX: 10,
@@ -41,10 +41,10 @@ const classicLevel86 = ClassicLevelDefinition(
         phase: 5.35,
       ),
     ),
-    Hole(149, 358),
+    Hole(153, 364),
     Hole(
-      217,
-      361,
+      209,
+      364,
       motion: HoleMotion(
         path: HazardMotion.horizontal,
         radiusX: 10,
@@ -55,8 +55,8 @@ const classicLevel86 = ClassicLevelDefinition(
     ),
     Hole(246, 378),
     Hole(
-      278,
-      382,
+      281,
+      395,
       motion: HoleMotion(
         path: HazardMotion.horizontal,
         radiusX: 10,
@@ -65,15 +65,15 @@ const classicLevel86 = ClassicLevelDefinition(
         phase: 1.68,
       ),
     ),
-    Hole(311, 382),
+    Hole(318, 380),
     Hole(41, 336),
-    Hole(83, 336),
-    Hole(279, 335),
+    Hole(71, 339),
+    Hole(289, 331),
     Hole(58, 298),
     Hole(125, 298),
     Hole(
       149,
-      273,
+      271,
       motion: HoleMotion(
         path: HazardMotion.horizontal,
         radiusX: 10,
@@ -82,7 +82,7 @@ const classicLevel86 = ClassicLevelDefinition(
         phase: 5.82,
       ),
     ),
-    Hole(209, 270),
+    Hole(203, 262),
     Hole(
       230,
       287,
@@ -112,7 +112,7 @@ const classicLevel86 = ClassicLevelDefinition(
     Hole(155, 69),
     Hole(284, 58),
     Hole(176, 429),
-    Hole(144, 397),
+    Hole(150, 400),
   ],
   gates: [
     ClassicGate(
@@ -127,5 +127,5 @@ const classicLevel86 = ClassicLevelDefinition(
   ],
   finaleTitle: "First passage",
   finaleRule:
-      "Roll straight through the striped shutter when it opens. The outer entrance stays open behind a staggered row of traps.",
+      "Closed spring bars bounce you back toward an end. Roll straight through when the shutter opens. The outer entrance stays open behind a staggered row of traps.",
 );

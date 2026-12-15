@@ -228,6 +228,7 @@ class AppAnalytics {
 
   Map<String, Object> _runParameters(BalanceGame game) => {
     'mode': game.mode.name,
+    if (game.winterChallenge) 'seasonal_event': 'winter_arcade_2026',
     'control': game.controlMode.name,
     'level': game.level,
   };
